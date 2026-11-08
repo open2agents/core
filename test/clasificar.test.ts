@@ -1,0 +1,67 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { clasificar, UMBRAL_RITMO } from '../src/index.ts'
+import type { Clasificacion, Señales } from '../src/index.ts'
+
+const NAVEGADOR = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+const CHATGPT_USER = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot'
+const base: Señales = { userAgent: NAVEGADOR, ruta: '/productos/sudadera', peticionesUltimoMinuto: 3 }
+
+type Esperado = Partial<Pick<Clasificacion, 'tipo' | 'confianza' | 'como'>> & { operador?: string; señal?: string }
+const casos: [string, Partial<Señales>, Esperado][] = [
+  ['escena: humano navegando con el móvil', {}, { tipo: 'humano', confianza: 'baja', como: 'nada' }],
+  ['escena: agente de demo con firma de un directorio de confianza', { userAgent: 'open2agents-demo-agent/1.0', firma: { valida: true, operador: 'open2agents', keyid: 'demo-ed25519' } }, { tipo: 'agente', confianza: 'alta', como: 'firma', operador: 'open2agents', señal: 'firma_valida' }],
+  ['firma válida de un directorio desconocido', { firma: { valida: true } }, { tipo: 'agente', confianza: 'media', como: 'firma', señal: 'firma_valida' }],
+  ['escena: agente que solo se declara (curl con ChatGPT-User)', { userAgent: CHATGPT_USER }, { tipo: 'agente', confianza: 'baja', como: 'user_agent', operador: 'OpenAI' }],
+  ['escena: firma falsa con User-Agent de ChatGPT', { userAgent: CHATGPT_USER, firma: { valida: false, operador: 'OpenAI', keyid: 'k' } }, { tipo: 'agente', confianza: 'baja', como: 'user_agent', señal: 'firma_invalida' }],
+  ['firma falsa con navegador: no cuenta y sale humano', { firma: { valida: false, operador: 'OpenAI' } }, { tipo: 'humano', como: 'nada', señal: 'firma_invalida' }],
+  ['escena: scraper con ruta de ataque', { ruta: '/wp-login.php' }, { tipo: 'scraper', confianza: 'alta', como: 'comportamiento', señal: 'ruta_de_ataque' }],
+  ['ruta .env', { ruta: '/.env' }, { tipo: 'scraper', confianza: 'alta' }],
+  ['ruta phpmyadmin', { ruta: '/phpmyadmin/index.php' }, { tipo: 'scraper', confianza: 'alta' }],
+  ['ruta .git/config', { ruta: '/.git/config' }, { tipo: 'scraper', confianza: 'alta' }],
+  ['escena: scraper con 100 páginas en 10 s', { peticionesUltimoMinuto: 600 }, { tipo: 'scraper', confianza: 'media', como: 'comportamiento', señal: 'ritmo_alto' }],
+  ['ritmo justo en el umbral no es scraper', { peticionesUltimoMinuto: UMBRAL_RITMO }, { tipo: 'humano' }],
+  ['ritmo por encima del umbral es scraper', { peticionesUltimoMinuto: UMBRAL_RITMO + 1 }, { tipo: 'scraper', confianza: 'media' }],
+  ['GPTBot es bot conocido', { userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)' }, { tipo: 'bot_conocido', confianza: 'baja', como: 'user_agent' }],
+  ['Googlebot es bot conocido', { userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' }, { tipo: 'bot_conocido' }],
+  ['Claude-User es agente', { userAgent: 'Mozilla/5.0 (compatible; Claude-User/1.0; +Claude-User@anthropic.com)' }, { tipo: 'agente', confianza: 'baja', operador: 'Anthropic' }],
+  ['Perplexity-User es agente', { userAgent: 'Mozilla/5.0 (compatible; Perplexity-User/1.0)' }, { tipo: 'agente', operador: 'Perplexity' }],
+  ['curl sin más es una herramienta: scraper de confianza baja', { userAgent: 'curl/8.7.1' }, { tipo: 'scraper', confianza: 'baja', como: 'user_agent', señal: 'ua_herramienta' }],
+  ['python-requests es herramienta', { userAgent: 'python-requests/2.32.3' }, { tipo: 'scraper', confianza: 'baja' }],
+  ['sin User-Agent: scraper de confianza baja', { userAgent: undefined }, { tipo: 'scraper', confianza: 'baja', señal: 'sin_user_agent' }],
+  ['IP de centro de datos sola solo anota la señal', { asn: '16509' }, { tipo: 'humano', señal: 'asn_centro_de_datos' }],
+  ['IP de centro de datos con prefijo AS', { asn: 'AS14061' }, { tipo: 'humano', señal: 'asn_centro_de_datos' }],
+  ['ruta de ataque gana al User-Agent de ChatGPT', { userAgent: CHATGPT_USER, ruta: '/wp-login.php' }, { tipo: 'scraper', confianza: 'alta' }],
+  ['ritmo alto gana al User-Agent de ChatGPT', { userAgent: CHATGPT_USER, peticionesUltimoMinuto: 1000 }, { tipo: 'scraper', confianza: 'media' }],
+  ['la firma válida gana al ritmo alto', { firma: { valida: true, operador: 'OpenAI' }, peticionesUltimoMinuto: 1000 }, { tipo: 'agente', confianza: 'alta', señal: 'ritmo_alto' }],
+]
+
+for (const [nombre, cambios, esperado] of casos) {
+  test(`clasificar: ${nombre}`, () => {
+    const c = clasificar({ ...base, ...cambios })
+    if (esperado.tipo) assert.equal(c.tipo, esperado.tipo)
+    if (esperado.confianza) assert.equal(c.confianza, esperado.confianza)
+    if (esperado.como) assert.equal(c.como, esperado.como)
+    if (esperado.operador) assert.equal(c.agente?.operador, esperado.operador)
+    if (esperado.señal) assert.ok(c.señales.includes(esperado.señal), `faltaba la señal ${esperado.señal} en ${c.señales.join(',')}`)
+  })
+}
+
+test('clasificar: la firma válida pone operador y keyid en agente', () => {
+  const c = clasificar({ ...base, firma: { valida: true, operador: 'OpenAI', keyid: 'k1' }, userAgent: CHATGPT_USER })
+  assert.deepEqual(c.agente, { operador: 'OpenAI', producto: 'ChatGPT-User', keyid: 'k1' })
+})
+
+test('clasificar: un humano no lleva agente', () => {
+  assert.equal(clasificar(base).agente, undefined)
+})
+
+test('clasificar: no guarda la IP en las señales', () => {
+  const c = clasificar({ ...base, ip: '203.0.113.7' })
+  assert.ok(!c.señales.some((s) => s.includes('203.0.113.7')))
+})
+
+test('clasificar: es determinista', () => {
+  const s: Señales = { ...base, userAgent: CHATGPT_USER, asn: '16509', peticionesUltimoMinuto: 70 }
+  assert.deepEqual(clasificar(s), clasificar(s))
+})

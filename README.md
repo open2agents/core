@@ -1,0 +1,110 @@
+# @open2agents/core
+
+El núcleo de [open2agents](https://open2agents.com): funciones puras (sin red, sin base de datos, sin LLM) que deciden qué hacer cuando alguien compra en una tienda online. Distinguen a una persona, a un agente que viene a comprar y a un scraper; verifican el permiso firmado del agente (mandatos con los nombres de [AP2](https://github.com/google-agentic-commerce/AP2), firma ES256); deciden si la compra pasa, se pregunta a la persona o se bloquea, y dejan un expediente encadenado por hash de cada decisión.
+
+> **Estado: prototipo.** Nació en el Start Camp 2026 (Mad Tech Campus, noviembre de 2026). Tiene 242 tests, incluida una ronda de ataques documentada en [`REFUTACION.md`](REFUTACION.md), pero **no ha pasado una auditoría**: no lo uses todavía para dinero de verdad. El código y la documentación están en español.
+
+## Probarlo
+
+Node 24 o superior, que ejecuta TypeScript sin compilar.
+
+```sh
+npm install
+npm test
+```
+
+## Uso
+
+```ts
+import { clasificar, visar, crearExpediente, POLITICA_POR_DEFECTO } from '@open2agents/core'
+import { CARRITO_DEMO, EMISORES_CONFIANZA_DEMO, crearMandatosDemo } from '@open2agents/core/demo-mandatos'
+
+const c = clasificar({ userAgent, ruta, peticionesUltimoMinuto, firma })        // firma: lo que diga verificarFirma()
+const { mandato: v, decision: d } = visar({ token, ahora: Date.now(), emisoresConfianza: EMISORES_CONFIANZA_DEMO, usados, clasificacion: c, carrito, politica: POLITICA_POR_DEFECTO })
+const e = crearExpediente({ clasificacion: c, carrito, mandato: v?.ok ? v.mandato : undefined, decision: d }, ultimo?.hash)
+```
+
+`visar` es `verificarMandato` + `decidir` + `usados.add(jti)` (solo si sale `aprobado`) en **una llamada síncrona**, para que no quepa un `await` entre verificar y apuntar. `clasificar`, `verificarMandato`, `decidir`, `emitirMandato` y `crearExpediente` siguen exportadas para quien las quiera por separado; `test/escenas.test.ts` las usa una a una.
+
+> **Ojo con el un solo uso: nada de `await` entre verificar y apuntar el `jti`.** Con `visar` no puede pasar. Si se usan `verificarMandato`, `decidir` y `usados.add` por separado tienen que ir seguidos, sin `await` en medio: con un servidor de prueba y 300 peticiones a la vez con el mismo mandato, así sale **1** aprobado; con un `await` de pocos milisegundos entre verificar y apuntar salieron **5, 6 y 11**. En Workers, `usados` tiene que vivir en **un** Durable Object (que serializa las peticiones) y el `fetch` o la lectura que haga falta va **antes** de `visar`, nunca entre medias. `usados` crece sin límite: se pueden borrar los `jti` cuyo `exp` ya pasó (como mucho 30 días).
+
+## Decisiones
+
+### `verificarMandato` es síncrona
+
+`jose` verifica con promesas, así que **`jose` solo se usa para emitir** (`emitirMandato`, que ya es `async` en el contrato). Para verificar se usa `node:crypto` (`createPublicKey` + `verify` con `dsaEncoding: 'ieee-p1363'`), que es síncrono y está en Node ≥ 24 y en Cloudflare Workers con `nodejs_compat`. La firma del contrato no cambia.
+
+Solo se acepta `alg: "ES256"` exacto. Se rechazan `none`, `HS*`, cualquier otro `alg`, la cabecera `crit` y `b64`.
+
+### Cómo se identifica un emisor
+
+Cada entrada de `emisoresConfianza` es **`<iss>#<huella>`**, donde la huella es el thumbprint RFC 7638 (SHA-256, base64url) de su clave pública EC P-256. `idEmisor(iss, jwk)` la calcula.
+
+- El mandato lleva su clave pública en la cabecera (`jwk`) y su emisor en `iss`. `kid` se ignora.
+- Se calcula `iss#huella(jwk)` y tiene que estar en la lista. Si no está: **`emisor_no_confiable`, aunque la firma sea válida**. Así un agente no puede emitirse su propio mandato ni usar el `iss` de otro.
+- Luego se comprueba la firma con esa clave. Si no cuadra, también `emisor_no_confiable`.
+- `EMISORES_CONFIANZA_DEMO` trae la entrada del emisor de demo (`open2agents.demo`).
+
+### `ahora`, `exp` y el un solo uso
+
+- `ahora` vale en milisegundos (`Date.now()`) o en segundos: por encima de 10¹¹ se toma como milisegundos. Un `ahora` anterior a septiembre de 2020 (`AHORA_MINIMO_S`, por ejemplo `0` o `performance.now()`) falla cerrado.
+- `exp` va siempre en segundos (JWT). Un `exp` en milisegundos, ausente, decimal o que no es número: `sin_mandato`. `exp <= ahora`: `mandato_caducado`. Un `exp` a más de 30 días de `ahora` (`MAX_VIDA_S`): `sin_mandato`, para que un emisor de confianza no pueda emitir mandatos eternos. Si `ahora` no es un número válido, falla cerrado (`mandato_caducado`).
+- `verificarMandato` **no toca** `usados`: lo apunta quien llama cuando la compra pasa (si no, un mandato rechazado por otra cosa quedaría quemado). Si `usados` no tiene un método `has` (por ejemplo una lista), falla cerrado (`mandato_usado`). Vale un `Set` de otro realm.
+- `emitirMandato` lanza un `TypeError` si le pasas algo que `verificarMandato` rechazaría (`exp` en milisegundos, un abierto con `checkout_hash`, importes decimales…).
+
+### El mandato en el token (nombres de AP2)
+
+```json
+{ "iss": "open2agents.demo", "vct": "mandate.checkout.open.1", "jti": "…", "exp": 1794164400,
+  "checkout": { "allowed_merchants": ["tienda.demo"],
+                "line_items": [{ "id": "linea-1", "acceptable_items": [{ "id": "<variante_id>", "title": "…" }], "quantity": 1 }] },
+  "payment": { "amount_range": { "max": 13400, "currency": "EUR" } } }
+```
+
+El cerrado (`mandate.checkout.1`) lleva además `checkout_hash` = `hashCarrito(carrito)`. Un abierto con `checkout_hash` o un cerrado sin él se rechazan (`sin_mandato`). Listas de más de 100 elementos o tokens de más de 16 KB, también.
+
+### Qué hace `decidir`
+
+| Quién | Qué sale |
+|---|---|
+| `humano` | `humano`, sin motivos. Nunca se le aplica nada |
+| `scraper` de confianza **alta** (rutas de ataque, aunque traiga firma válida: entonces lleva `agente` con el operador) | `scrapers: 'bloquear'` → `bloqueado` (`regla:scraper`); `'limitar'` → `pide_permiso` (`regla:scraper_limitar`); `'dejar'` → como un agente |
+| `scraper` de confianza **media o baja** | Nunca `bloqueado`. Sin mandato válido → `pide_permiso` (`regla:scraper_reto`, o `regla:scraper_limitar`). Con mandato válido, o con `'dejar'` → como un agente, y una regla `bloquear` se queda en `pide_permiso` |
+| `agente`, `bot_conocido` o cualquier otra cosa | Motivos del mandato + carrito + reglas. Sin motivos → `aprobado`; con alguno → `pide_permiso`; si salta una regla `bloquear` → `bloqueado` |
+
+- **Mandato:** `null` → `sin_mandato`; `{ motivo }` → ese motivo (solo los cuatro de verificación; cualquier otra cosa cuenta como `sin_mandato`).
+- **Tienda:** el abierto tiene que traer `tiendas` y la del carrito tiene que estar (se comparan sin mayúsculas, sin `https://` y sin barra final).
+- **Líneas:** por `variante_id`, **exacto** (sin pasar a minúsculas ni normalizar Unicode). El abierto tiene que traer `lineas`. Las unidades de la misma variante se suman aunque vengan en varios ítems, y una variante que aparece en varias líneas puede repartirse entre ellas (flujo máximo), nunca pasar de la suma.
+- **Importe:** si hay `max_total`, misma moneda y total ≤ importe. El total que cuenta es el mayor entre el declarado y el recalculado.
+- **Cerrado:** su `checkout_hash` tiene que ser el del carrito; si no, `fuera_de_mandato:linea`. `tiendas` y `lineas` solo se miran si vienen.
+- **Carrito:** si el total no cuadra con los ítems, hay cantidades que no son enteros de 1 a 10 000, precios negativos o decimales, la moneda no es `EUR`, está vacío o tiene más de 200 ítems → `regla:carrito_invalido` (nunca `aprobado`). El carrito tiene que llegar recalculado con el catálogo; `core` no ve el catálogo.
+- **Política incompleta:** `politicaEfectiva(p)` es lo que se usa de verdad: `modo` que no sea `'observar'` es `proteger`, `scrapers` desconocido es `bloquear` y **si falta `reglas` (o la política entera) se usan las de `POLITICA_POR_DEFECTO`**, para que "no devolvible" no desaparezca si la configuración no carga. `reglas: []` sí las apaga todas.
+- **Reglas:** se aplican aunque el mandato cubra el carrito, en orden; todas las condiciones de `cuando` tienen que cumplirse y un `cuando` vacío no salta nunca. `primera_compra_del_dueno: true` **salta siempre** si la regla está activa: `core` no recibe quién es el dueño, así que ante la duda confirma (falla cerrado; viene apagada). Las reglas de la tienda con un id reservado por `core` (`scraper`, `scraper_reto`, `scraper_limitar`, `carrito_invalido`, `error_interno`, `observar:*`, sin distinguir mayúsculas ni espacios) se ignoran, para que no se confundan con los motivos de `core`. En atributos la clave no distingue mayúsculas ni espacios, y `valor: false` también casa con `"false"`, `"no"`, `"0"` y `0` (y `true` con `"true"`, `"sí"`, `"si"`, `"yes"`, `"1"` y `1`); un `valor` booleano escrito como texto (`"false"`) cuenta igual. Un atributo que no es texto, número finito o booleano, o más de 100 atributos, hacen el carrito inválido.
+- **Rutas de ataque:** WordPress y phpMyAdmin en cualquier segmento (también en ancho completo, `ｗｐ-login.php`); `pma`, `server-status`, `cgi-bin`, `actuator`… solo como primer segmento; cualquier fichero oculto (segmento que empieza por `.`, salvo `.well-known`); copias de código o de bases de datos (`.php.bak`, `.yml.old`, `.php~`, `.sql`, `.sql.gz`…); `etc/passwd` y `vendor/phpunit`; `debug.log` y `error_log` en cualquier segmento (`/wp-content/debug.log`); y un camino de más de 8 192 caracteres. Se decodifica hasta cuatro veces y se juntan las barras repetidas. Una ruta de ataque gana a una firma válida. Si dos reglas se contradicen gana `bloquear`. Ids repetidos salen una vez.
+- **`POLITICA_POR_DEFECTO`:** `proteger`, scrapers `bloquear`, y solo `no_devolvible` activa (las demás están, apagadas). Está congelada.
+- **`version_reglas`:** `core@<versión>+<12 hex del SHA-256 de la política efectiva en forma canónica>`. No depende del orden de las claves, y distingue `Infinity`, `-Infinity`, `NaN` y `null` (que en JSON saldrían iguales).
+- **Nunca lanza:** si algo revienta por dentro (también un *getter* o un `Proxy` que lanza) sale `pide_permiso` con `regla:error_interno`. `clasificar` en ese caso devuelve un scraper de confianza baja con la señal `error_interno`.
+
+### Modo `observar` sin romper el tipo `Decision`
+
+En `observar` la decisión es `humano` para los humanos y **`aprobado` para todo lo demás** (deja pasar), y `motivos` lleva los motivos reales más una marca **`regla:observar:<lo que habría salido>`**. `habriaSido(decision)` devuelve lo que habría pasado (`bloqueado`, `pide_permiso` o `aprobado`). Una regla de la tienda cuyo id empiece por `observar:` se ignora, para que no pueda falsear la marca.
+
+### Expediente
+
+`crearExpediente` se queda solo con los campos del contrato (`clasificacion`, `carrito`, `mandato`, `decision`, `aprobacion`, `pedido_id`) y añade `version_core`, `checkout_hash`, `anterior_hash` (o `null`) y `hash` = SHA-256 de todo lo demás en JSON canónico (claves ordenadas; `__proto__` cuenta como una clave más). El JSON canónico sobrevive a guardarlo y leerlo como JSON, respeta `toJSON` (un `Date` cuenta como su texto ISO) y no tiene límite de profundidad. El expediente devuelto es una copia nueva: cambiar luego el carrito de entrada no lo toca. Es determinista (no mira el reloj: la hora va en `aprobacion.en` si la hay). **Quita el email del carrito** (no hay clave para el HMAC en `core`). `verificarCadena(expedientes, anterior?, cabeza?)` dice el primer índice que no cuadra. Con `cabeza` (el hash del último expediente, guardado aparte), también detecta que se hayan quitado los últimos: devuelve `indice: expedientes.length`.
+
+### Al pintar
+
+Los textos que salen de `core` (títulos de las líneas del mandato, `operador`, `producto`, `keyid`, títulos del carrito) son datos que pueden venir del agente: **escápalos** en el panel y en la página de aprobación (nada de `innerHTML` con ellos).
+
+### Otras cosas exportadas
+
+`visar`, `MAX_VIDA_S`, `idEmisor`, `hashCarrito`, `habriaSido`, `politicaEfectiva`, `verificarCadena`, `normalizarRuta`, `esRutaDeAtaque`, `normalizarTienda`, `UMBRAL_RITMO` (60 peticiones por minuto), `POLITICA_POR_DEFECTO`, `REGLA_NO_DEVOLVIBLE`, `VCT_ABIERTO`, `VCT_CERRADO`, `VERSION_CORE`. Tipos de más: `Señales`, `Regla`, `LineaMandato`, `JwkEc`, `ClaveEmisor` (`{ privada, publica }` en JWK EC P-256), `Aprobacion`, `DatosExpediente`, `Expediente`, `ResultadoVerificacion`.
+
+### `demo-mandatos`
+
+`CLAVES_DEMO` son **claves de demo generadas para esto, publicadas en el repo: no sirven para nada real.** `crearMandatosDemo(ahora?, carrito?)` da los seis tokens de la demo: `valido`, `autofirmado`, `caducado`, `fuera_de_importe`, `fuera_de_linea` y `cerrado` (con el `checkout_hash` del carrito). También `CARRITO_DEMO`, `TIENDA_DEMO`, `EMISOR_DEMO`, `EMISORES_CONFIANZA_DEMO` y `lineasPara(carrito)`.
+
+## Licencia
+
+[Apache-2.0](LICENSE).

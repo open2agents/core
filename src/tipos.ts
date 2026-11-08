@@ -1,0 +1,97 @@
+export type Clasificacion = {
+  tipo: 'humano' | 'agente' | 'bot_conocido' | 'scraper'
+  confianza: 'alta' | 'media' | 'baja'
+  agente?: { operador: string; producto: string; keyid?: string }
+  como: 'firma' | 'ip_publicada' | 'user_agent' | 'comportamiento' | 'nada'
+  señales: string[]
+}
+
+export type Señales = {
+  userAgent?: string
+  ruta: string
+  ip?: string
+  asn?: string
+  peticionesUltimoMinuto: number
+  firma?: { valida: boolean; operador?: string; keyid?: string }
+}
+
+export type Item = {
+  variante_id: string
+  titulo: string
+  cantidad: number
+  precio: number
+  atributos?: Record<string, string | number | boolean>
+}
+
+export type Carrito = { id: string; tienda: string; items: Item[]; total: number; moneda: 'EUR'; email?: string }
+
+export type LineaMandato = { id: string; aceptables: { id: string; titulo: string }[]; cantidad: number }
+
+export type MandatoVerificado = {
+  tipo: 'abierto' | 'cerrado'
+  emisor: string
+  tiendas?: string[]
+  lineas?: LineaMandato[]
+  max_total?: { importe: number; moneda: string }
+  checkout_hash?: string
+  exp: number
+  jti: string
+  token: string
+}
+
+export type Motivo =
+  | 'sin_mandato'
+  | 'emisor_no_confiable'
+  | 'mandato_caducado'
+  | 'mandato_usado'
+  | 'fuera_de_mandato:tienda'
+  | 'fuera_de_mandato:linea'
+  | 'fuera_de_mandato:cantidad'
+  | 'fuera_de_mandato:importe'
+  | `regla:${string}`
+
+export type Regla = {
+  id: string
+  activa: boolean
+  cuando: {
+    total_mayor_que?: number
+    primera_compra_del_dueno?: boolean
+    unidades_mismo_sku_mayor_que?: number
+    atributo?: { clave: string; valor: string | boolean }
+  }
+  entonces: 'confirmar' | 'bloquear'
+}
+
+export type Politica = { modo: 'observar' | 'proteger'; scrapers: 'bloquear' | 'limitar' | 'dejar'; reglas: Regla[] }
+
+export type Decision = { decision: 'humano' | 'aprobado' | 'pide_permiso' | 'bloqueado'; motivos: Motivo[]; version_reglas: string }
+
+export type ResultadoVerificacion = { ok: true; mandato: MandatoVerificado } | { ok: false; motivo: Motivo }
+
+export type JwkEc = { kty: 'EC'; crv: 'P-256'; x: string; y: string; d?: string }
+
+export type ClaveEmisor = { privada: JwkEc; publica: JwkEc }
+
+export type Aprobacion = {
+  resultado: 'aprobado' | 'rechazado'
+  en: number
+  dispositivo?: string
+  metodo?: 'codigo' | 'passkey'
+  mandato_cerrado?: string
+}
+
+export type DatosExpediente = {
+  clasificacion: Clasificacion
+  carrito: Carrito
+  mandato?: MandatoVerificado | { motivo: Motivo } | null
+  decision: Decision
+  aprobacion?: Aprobacion
+  pedido_id?: string
+}
+
+export type Expediente = DatosExpediente & {
+  version_core: string
+  checkout_hash: string
+  anterior_hash: string | null
+  hash: string
+}

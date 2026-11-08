@@ -1,0 +1,39 @@
+{
+  "name": "@open2agents/core",
+  "version": "0.1.0",
+  "description": "Distingue a personas, agentes que compran y scrapers en una tienda online, verifica el permiso firmado del agente (AP2) y decide si la compra pasa, se pregunta o se bloquea.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/open2agents/core.git"
+  },
+  "homepage": "https://open2agents.com",
+  "keywords": [
+    "agents",
+    "agentic-commerce",
+    "ap2",
+    "mandates",
+    "web-bot-auth",
+    "ecommerce"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./demo-mandatos": "./src/demo-mandatos.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "REFUTACION.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "jose": "^6.2.15"
+  }
+}
