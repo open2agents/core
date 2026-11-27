@@ -1,12 +1,44 @@
 <a href="https://open2agents.com"><img src=".github/assets/banner.png" alt="@open2agents/core: el núcleo, abierto. Clasifica, verifica, decide." width="100%"></a>
 
-<p align="center"><a href="https://open2agents.com"><b>open2agents.com</b></a> · <a href="LICENSE">Apache-2.0</a> · <a href="REFUTACION.md">Ronda de ataques</a> · <a href="TESTING.md">Cómo se prueba</a></p>
+<p align="center">
+  <a href="https://github.com/open2agents/core/actions/workflows/ci.yml"><img src="https://github.com/open2agents/core/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/tests-242-1F7A4D?style=flat-square" alt="242 tests">
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2024-0A0B0C?style=flat-square" alt="Node ≥ 24">
+  <img src="https://img.shields.io/badge/firma-ES256-0A0B0C?style=flat-square" alt="ES256">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-Apache--2.0-41484D?style=flat-square" alt="Apache-2.0"></a>
+</p>
+
+<p align="center"><a href="https://open2agents.com"><b>open2agents.com</b></a> · <a href="REFUTACION.md">Ronda de ataques</a> · <a href="TESTING.md">Cómo se prueba</a> · <a href="INTEGRACION.md">Integrarlo</a></p>
 
 # @open2agents/core
 
 El núcleo de [open2agents](https://open2agents.com): funciones puras (sin red, sin base de datos, sin LLM) que deciden qué hacer cuando alguien compra en una tienda online. Distinguen a una persona, a un agente que viene a comprar y a un scraper; verifican el permiso firmado del agente (mandatos con los nombres de [AP2](https://github.com/google-agentic-commerce/AP2), firma ES256); deciden si la compra pasa, se pregunta a la persona o se bloquea, y dejan un expediente encadenado por hash de cada decisión.
 
 > **Estado: prototipo.** Nació en el Start Camp 2026 (Mad Tech Campus, noviembre de 2026). Tiene 242 tests, incluida una ronda de ataques documentada en [`REFUTACION.md`](REFUTACION.md), pero **no ha pasado una auditoría**: no lo uses todavía para dinero de verdad. El código y la documentación están en español.
+
+<img src=".github/assets/cifras.png" alt="242 tests, 107 ataques con nombre, unos 11 millones de casos de fuzz, una dependencia, Apache-2.0" width="100%">
+
+## Cómo decide
+
+<img src=".github/assets/flujo.png" alt="Clasificar, verificar el mandato, decidir y dejar expediente" width="100%">
+
+Lo mismo, en llamadas:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Agente
+    participant T as Tienda (aduana)
+    participant C as core
+    A->>T: checkout + mandato firmado (JWS, ES256)
+    T->>C: clasificar({ userAgent, ruta, peticionesUltimoMinuto, firma })
+    C-->>T: humano · agente · bot_conocido · scraper
+    T->>C: visar({ token, carrito, usados, politica, … })
+    Note over C: verifica el mandato, decide y gasta el jti<br/>en una sola llamada síncrona
+    C-->>T: aprobado · pide_permiso · bloqueado + motivos[]
+    T->>C: crearExpediente(…, hashAnterior)
+    T-->>A: la compra pasa, se pregunta al dueño o se bloquea
+```
 
 ## Probarlo
 
