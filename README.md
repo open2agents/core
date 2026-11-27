@@ -1,3 +1,7 @@
+<a href="https://open2agents.com"><img src=".github/assets/banner.png" alt="@open2agents/core: el núcleo, abierto. Clasifica, verifica, decide." width="100%"></a>
+
+<p align="center"><a href="https://open2agents.com"><b>open2agents.com</b></a> · <a href="LICENSE">Apache-2.0</a> · <a href="REFUTACION.md">Ronda de ataques</a> · <a href="TESTING.md">Cómo se prueba</a></p>
+
 # @open2agents/core
 
 El núcleo de [open2agents](https://open2agents.com): funciones puras (sin red, sin base de datos, sin LLM) que deciden qué hacer cuando alguien compra en una tienda online. Distinguen a una persona, a un agente que viene a comprar y a un scraper; verifican el permiso firmado del agente (mandatos con los nombres de [AP2](https://github.com/google-agentic-commerce/AP2), firma ES256); deciden si la compra pasa, se pregunta a la persona o se bloquea, y dejan un expediente encadenado por hash de cada decisión.
