@@ -28,15 +28,15 @@ Lo mismo, en llamadas:
 sequenceDiagram
     autonumber
     participant A as Agente
-    participant T as Tienda (aduana)
+    participant T as Tienda con aduana
     participant C as core
-    A->>T: checkout + mandato firmado (JWS, ES256)
-    T->>C: clasificar({ userAgent, ruta, peticionesUltimoMinuto, firma })
-    C-->>T: humano · agente · bot_conocido · scraper
-    T->>C: visar({ token, carrito, usados, politica, … })
-    Note over C: verifica el mandato, decide y gasta el jti<br/>en una sola llamada síncrona
-    C-->>T: aprobado · pide_permiso · bloqueado + motivos[]
-    T->>C: crearExpediente(…, hashAnterior)
+    A->>T: checkout con mandato firmado, JWS ES256
+    T->>C: clasificar(userAgent, ruta, ritmo, firma)
+    C-->>T: humano, agente, bot_conocido o scraper
+    T->>C: visar(token, carrito, usados, politica)
+    Note over C: verifica el mandato, decide y gasta el jti en una sola llamada síncrona
+    C-->>T: aprobado, pide_permiso o bloqueado, con motivos
+    T->>C: crearExpediente(decision, hash anterior)
     T-->>A: la compra pasa, se pregunta al dueño o se bloquea
 ```
 
