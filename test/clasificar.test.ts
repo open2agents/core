@@ -15,6 +15,8 @@ const casos: [string, Partial<Señales>, Esperado][] = [
   ['escena: agente que solo se declara (curl con ChatGPT-User)', { userAgent: CHATGPT_USER }, { tipo: 'agente', confianza: 'baja', como: 'user_agent', operador: 'OpenAI' }],
   ['escena: firma falsa con User-Agent de ChatGPT', { userAgent: CHATGPT_USER, firma: { valida: false, operador: 'OpenAI', keyid: 'k' } }, { tipo: 'agente', confianza: 'baja', como: 'user_agent', señal: 'firma_invalida' }],
   ['firma falsa con navegador: no cuenta y sale humano', { firma: { valida: false, operador: 'OpenAI' } }, { tipo: 'humano', como: 'nada', señal: 'firma_invalida' }],
+  ['programa con user-agent propio, sin Mozilla/: herramienta', { userAgent: 'o2a-bench-agent/1.0' }, { tipo: 'scraper', confianza: 'baja', como: 'user_agent' }],
+  ['navegador antiguo que empieza por Opera/: humano', { userAgent: 'Opera/9.80 (Windows NT 6.1) Presto/2.12.388 Version/12.18' }, { tipo: 'humano', como: 'nada' }],
   ['escena: scraper con ruta de ataque', { ruta: '/wp-login.php' }, { tipo: 'scraper', confianza: 'alta', como: 'comportamiento', señal: 'ruta_de_ataque' }],
   ['ruta .env', { ruta: '/.env' }, { tipo: 'scraper', confianza: 'alta' }],
   ['ruta phpmyadmin', { ruta: '/phpmyadmin/index.php' }, { tipo: 'scraper', confianza: 'alta' }],

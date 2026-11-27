@@ -29,6 +29,8 @@ function leerUserAgent(ua: unknown): LecturaUA {
   for (const [patron, operador, producto] of AGENTES_UA) if (patron.test(texto)) return { tipo: 'agente', operador, producto }
   if (BOTS_UA.test(texto)) return { tipo: 'bot' }
   if (HERRAMIENTAS_UA.test(texto)) return { tipo: 'herramienta' }
+  // Todos los navegadores de verdad empiezan por Mozilla/ (Opera antiguo, por Opera/). Lo demás es un programa.
+  if (!/^\s*(mozilla|opera)\//i.test(texto)) return { tipo: 'herramienta' }
   return { tipo: 'navegador' }
 }
 
