@@ -1,6 +1,6 @@
 # Ronda de refutación de `@open2agents/core`
 
-8 nov 2026. Hecha después de tener todo en verde. Dos partes: mis propios ataques (cada uno es un test de `test/refutacion.test.ts`, con el mismo código) y un revisor independiente que solo recibió la ruta del paquete, el contrato público de las funciones y una revisión de expertos del diseño. Cada fallo que se encontró se reprodujo primero con un test en rojo, luego se arregló sin cambiar el contrato, y el test queda como regresión.
+8 nov 2026. Hecha después de tener todo en verde. Dos partes: mis propios ataques (cada uno es un test de `test/refutacion.test.ts`, con el mismo código) y un revisor independiente que solo recibió la ruta del paquete, el contrato del issue #13 y `docs/revision-expertos.md`. Cada fallo que se encontró se reprodujo primero con un test en rojo, luego se arregló sin cambiar el contrato, y el test queda como regresión.
 
 Leyenda: **Rompía** = el test falló contra el código de entonces. **Aguanta** = pasó a la primera.
 
@@ -43,7 +43,7 @@ Leyenda: **Rompía** = el test falló contra el código de entonces. **Aguanta**
 | B07 | La misma variante en tres ítems de 1 para colarse por una línea de cantidad 1 | Aguanta | Las unidades se suman por variante. `fuera_de_mandato:cantidad` |
 | B08 | Variante que aparece en dos líneas del mandato | Aguanta | Se reparte entre las dos (flujo máximo), nunca más de la suma; también encuentra el reparto cuando el voraz fallaría |
 | B09 | Moneda `USD` en el carrito; `max_total` en `USD` con carrito en `EUR` | Aguanta | `regla:carrito_invalido`; `fuera_de_mandato:importe` |
-| B10 | Tienda con mayúsculas, barra final, `https://`, espacios; y tiendas parecidas (`tienda.demo.evil.com`, `evil.com/tienda.demo`, `yuxus.dem0`, vacía) | Aguanta | Las primeras son la misma tienda; las parecidas, `fuera_de_mandato:tienda` |
+| B10 | Tienda con mayúsculas, barra final, `https://`, espacios; y tiendas parecidas (`tienda.demo.evil.com`, `evil.com/tienda.demo`, `tienda.dem0`, vacía) | Aguanta | Las primeras son la misma tienda; las parecidas, `fuera_de_mandato:tienda` |
 | B11 | Carrito vacío, `null`, `{}`, `items` que no es lista, 201 ítems | Aguanta | Nunca `aprobado` |
 | B12 | Carrito de 100 000 ítems | Aguanta | Se rechaza en ~20 ms (solo se miran los primeros 200 para las líneas) |
 | B13 | `devolvible` como `"false"`, `"FALSE"`, `" false "` | Aguanta | La regla `no_devolvible` salta igual |
@@ -97,7 +97,7 @@ Leyenda: **Rompía** = el test falló contra el código de entonces. **Aguanta**
 
 ## 7. Revisor independiente
 
-Un revisor automático independiente, sin acceso a mi razonamiento (solo la ruta del paquete y el contrato), devolvió 12 hallazgos, cada uno con su reproducción ejecutada. Cada uno se convirtió en un test (`R01`–`R10` en `test/refutacion.test.ts`). **Todos los tests salieron en rojo** contra el código de entonces, y luego se arreglaron.
+Un subagente sin acceso a mi razonamiento (solo la ruta del paquete, el contrato y `docs/revision-expertos.md`) devolvió 12 hallazgos, cada uno con su reproducción ejecutada. Cada uno se convirtió en un test (`R01`–`R10` en `test/refutacion.test.ts`). **Todos los tests salieron en rojo** contra el código de entonces, y luego se arreglaron.
 
 | # | Hallazgo del revisor (gravedad suya) | Test | Resultado | Cómo queda |
 |---|---|---|---|---|
@@ -120,7 +120,7 @@ El revisor también confirmó que aguantan: `alg none`/`HS*`, `jwk` de confianza
 
 ## 8. Ronda loca: diferencial, metamórficos, mutación, fuzz masivo, servidor HTTP y segundo revisor
 
-Segunda ronda, para apretar más («pruébalo a muerte»). Las herramientas que no son tests del paquete (diferencial, mutación, servidor) se ejecutaron fuera del repo; lo que encontraron quedó como test.
+Segunda ronda, a petición de Marius ("pruébalo a muerte"). Las herramientas que no son tests del paquete (diferencial, mutación, servidor) se ejecutaron fuera del repo; lo que encontraron quedó como test.
 
 **Qué se lanzó y qué dio:**
 
@@ -178,6 +178,6 @@ Cosas que no se pueden cerrar dentro de `core` sin cambiar el contrato o sin sal
 1. **Sin prueba de posesión (`cnf`).** Quien copie un mandato abierto válido puede gastarlo una vez antes que el agente legítimo. El contrato no tiene `agente_cnf` en `MandatoVerificado` ni el motivo `sin_prueba_de_posesion`; está en el diseño como P1. Mitigación hoy: `jti` de un solo uso, `exp` corto (como mucho 30 días) y `tiendas`.
 2. **Quien produce la cadena de expedientes la puede rehacer entera desde un punto.** Quitar los últimos ya se detecta si la cabeza está guardada aparte (K06). Rehacerlos todos solo se detecta con un ancla externa: firmar la cabeza (ES256, clave de open2agents) y publicarla o sellarla (RFC 3161). Es de la integración (`INTEGRACION.md` §9).
 3. **`core` no ve el catálogo.** Comprueba que el carrito sea coherente, pero no que los precios y títulos sean los de la tienda (agujero 10 de la revisión). La API lo recalcula con el catálogo antes de `visar` (`INTEGRACION.md` §2).
-4. **Rutas de ataque fijas.** En una tienda WordPress, `/wp-admin` o `/wp-login.php` son legítimas para el administrador y saldrían como scraper. Para la demo (Yuxus, sin WordPress) da igual; en producción la lista tendría que venir en la configuración, y `clasificar` no tiene ese parámetro.
+4. **Rutas de ataque fijas.** En una tienda WordPress, `/wp-admin` o `/wp-login.php` son legítimas para el administrador y saldrían como scraper. Para la demo (sin WordPress) da igual; en producción la lista tendría que venir en la configuración, y `clasificar` no tiene ese parámetro.
 5. **El agente que se hace pasar por humano** pasa como humano. Es un límite del diseño, no de `core`.
 6. **En el expediente, `NaN`/`±Infinity` y `null` hashean igual**, a propósito: el JSON canónico del expediente tiene que dar lo mismo después de guardarlo como JSON (que los convierte en `null`). En `version_reglas` sí se distinguen (R07). Un carrito con esos valores ya sale `carrito_invalido`. No es un fallo; se deja anotado.

@@ -26,12 +26,12 @@ const conReglas = (...reglas: Politica['reglas']): Politica => ({ ...proteger, r
 
 type Fila = [string, Clasificacion, Carrito, MandatoVerificado | { motivo: Motivo } | null, Politica, Decision['decision'], Motivo[]]
 const filas: Fila[] = [
-  ['escena 15.1 humano compra sin ver nada', humano, carrito(), null, POLITICA_POR_DEFECTO, 'humano', []],
-  ['escena 15.2 agente con permiso de un emisor de confianza pasa directo', agenteFirmado, carrito(), abierto(), POLITICA_POR_DEFECTO, 'aprobado', []],
-  ['escena 15.3 agente fuera del permiso pide permiso', agenteFirmado, caro, abierto(), POLITICA_POR_DEFECTO, 'pide_permiso', ['fuera_de_mandato:importe']],
-  ['escena 15.3 tras aprobar en el móvil, el cerrado pasa', agenteFirmado, caro, cerrado(caro), POLITICA_POR_DEFECTO, 'aprobado', []],
-  ['escena 15.4 agente sin permiso pide permiso', agenteUA, carrito(), null, POLITICA_POR_DEFECTO, 'pide_permiso', ['sin_mandato']],
-  ['escena 15.5 scraper bloqueado', scraperAlta, carrito(), null, POLITICA_POR_DEFECTO, 'bloqueado', ['regla:scraper']],
+  ['PRD 15.1 humano compra sin ver nada', humano, carrito(), null, POLITICA_POR_DEFECTO, 'humano', []],
+  ['PRD 15.2 agente con permiso de un emisor de confianza pasa directo', agenteFirmado, carrito(), abierto(), POLITICA_POR_DEFECTO, 'aprobado', []],
+  ['PRD 15.3 agente fuera del permiso pide permiso', agenteFirmado, caro, abierto(), POLITICA_POR_DEFECTO, 'pide_permiso', ['fuera_de_mandato:importe']],
+  ['PRD 15.3 tras aprobar en el móvil, el cerrado pasa', agenteFirmado, caro, cerrado(caro), POLITICA_POR_DEFECTO, 'aprobado', []],
+  ['PRD 15.4 agente sin permiso pide permiso', agenteUA, carrito(), null, POLITICA_POR_DEFECTO, 'pide_permiso', ['sin_mandato']],
+  ['PRD 15.5 scraper bloqueado', scraperAlta, carrito(), null, POLITICA_POR_DEFECTO, 'bloqueado', ['regla:scraper']],
 
   ['motivo sin_mandato', agenteFirmado, carrito(), null, proteger, 'pide_permiso', ['sin_mandato']],
   ['motivo emisor_no_confiable', agenteFirmado, carrito(), { motivo: 'emisor_no_confiable' }, proteger, 'pide_permiso', ['emisor_no_confiable']],

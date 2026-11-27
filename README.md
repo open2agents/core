@@ -24,13 +24,13 @@ const { mandato: v, decision: d } = visar({ token, ahora: Date.now(), emisoresCo
 const e = crearExpediente({ clasificacion: c, carrito, mandato: v?.ok ? v.mandato : undefined, decision: d }, ultimo?.hash)
 ```
 
-`visar` es `verificarMandato` + `decidir` + `usados.add(jti)` (solo si sale `aprobado`) en **una llamada síncrona**, para que no quepa un `await` entre verificar y apuntar. `clasificar`, `verificarMandato`, `decidir`, `emitirMandato` y `crearExpediente` siguen exportadas para quien las quiera por separado; `test/escenas.test.ts` las usa una a una.
+`visar` es `verificarMandato` + `decidir` + `usados.add(jti)` (solo si sale `aprobado`) en **una llamada síncrona**, para que no quepa un `await` entre verificar y apuntar. Las cinco funciones del contrato siguen ahí para quien las quiera por separado; `test/escenas.test.ts` las usa una a una con todas las escenas de la demo. Más detalle para la API y el panel en [`INTEGRACION.md`](INTEGRACION.md).
 
 > **Ojo con el un solo uso: nada de `await` entre verificar y apuntar el `jti`.** Con `visar` no puede pasar. Si se usan `verificarMandato`, `decidir` y `usados.add` por separado tienen que ir seguidos, sin `await` en medio: con un servidor de prueba y 300 peticiones a la vez con el mismo mandato, así sale **1** aprobado; con un `await` de pocos milisegundos entre verificar y apuntar salieron **5, 6 y 11**. En Workers, `usados` tiene que vivir en **un** Durable Object (que serializa las peticiones) y el `fetch` o la lectura que haga falta va **antes** de `visar`, nunca entre medias. `usados` crece sin límite: se pueden borrar los `jti` cuyo `exp` ya pasó (como mucho 30 días).
 
 ## Decisiones
 
-### `verificarMandato` es síncrona
+### `verificarMandato` es síncrona, como dice el contrato
 
 `jose` verifica con promesas, así que **`jose` solo se usa para emitir** (`emitirMandato`, que ya es `async` en el contrato). Para verificar se usa `node:crypto` (`createPublicKey` + `verify` con `dsaEncoding: 'ieee-p1363'`), que es síncrono y está en Node ≥ 24 y en Cloudflare Workers con `nodejs_compat`. La firma del contrato no cambia.
 
