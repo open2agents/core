@@ -9,6 +9,11 @@ const AGENTES_UA: [RegExp, string, string][] = [
   [/perplexity-user/i, 'Perplexity', 'Perplexity-User'],
   [/mistralai-user/i, 'Mistral', 'MistralAI-User'],
 ]
+// Los que publican sus IPs: si el user-agent dice ser uno de ellos y la IP no es suya, es un suplantador.
+// (ChatGPT agent no está: firma con Web Bot Auth y no garantiza salir de los rangos de chatgpt-user.)
+const VERIFICABLES_POR_IP: [RegExp, string][] = [
+  [/googlebot/i, 'Google'], [/gptbot|oai-searchbot|chatgpt-user/i, 'OpenAI'], [/perplexitybot|perplexity-user/i, 'Perplexity'],
+]
 const BOTS_UA = /gptbot|oai-searchbot|claudebot|claude-searchbot|anthropic-ai|perplexitybot|googlebot|google-extended|bingbot|applebot|duckduckbot|yandexbot|baiduspider|ccbot|bytespider|amazonbot|facebookexternalhit|meta-externalagent/i
 const HERRAMIENTAS_UA = /^\s*(curl|wget|python-requests|python-urllib|python-httpx|aiohttp|scrapy|go-http-client|java\/|okhttp|libwww-perl|httpie|node-fetch|axios|undici|node$)|headlesschrome|phantomjs/i
 
@@ -90,7 +95,16 @@ function anotar(s: Señales, ua: LecturaUA, ataque: boolean, ritmo: string): str
   señales.push(porUA[ua.tipo])
   if (asnDeCentroDeDatos(s?.asn)) señales.push('asn_centro_de_datos')
   if (navegadorFalso(s, ua)) señales.push('navegador_falso')
+  if (s?.redIp) señales.push('ip_publicada')
+  if (suplantaPorIp(s)) señales.push('ip_no_es_del_operador')
   return señales
+}
+
+/** Dice ser un bot o agente que publica sus IPs, y la IP (conocida y mirada) no es de ese operador. */
+function suplantaPorIp(s: Señales): boolean {
+  if (s?.redIp === undefined || typeof s?.userAgent !== 'string') return false
+  const quien = VERIFICABLES_POR_IP.find(([re]) => re.test(s.userAgent!.slice(0, MAX_UA)))?.[1]
+  return !!quien && s.redIp?.operador !== quien
 }
 
 /** Dice ser un navegador, pero no manda ninguna de las cabeceras que manda cualquier navegador de verdad. */
@@ -116,6 +130,16 @@ function clasificarEnSerio(s: Señales): Clasificacion {
     return { tipo: 'scraper', confianza: 'alta', ...firmado, como: 'comportamiento', señales }
   }
   if (s?.firma?.valida === true) return porFirma(s.firma, ua, señales)
+  // La IP es de un operador que publica sus rangos: se sabe quién es aunque no lo diga (antes que el ritmo:
+  // un agente que lee 25 páginas en un segundo para resumir una web sigue siendo ese agente).
+  const red = s?.redIp
+  if (red && typeof red.operador === 'string' && (red.clase === 'agente' || red.clase === 'bot')) {
+    const agente = { operador: textoCorto(red.operador) ?? 'desconocido', producto: textoCorto(red.producto) ?? 'desconocido' }
+    return { tipo: red.clase === 'agente' ? 'agente' : 'bot_conocido', confianza: 'alta', agente, como: 'ip_publicada', señales }
+  }
+  // Dice ser Googlebot, GPTBot… y su IP no es de ellos: suplantador. Confianza baja: se ve, no se corta (si la
+  // lista de rangos se quedara vieja, no se bloquea al de verdad).
+  if (suplantaPorIp(s)) return { tipo: 'scraper', confianza: 'baja', como: 'comportamiento', señales }
   if (ritmo === 'alto') return { tipo: 'scraper', confianza: 'media', como: 'comportamiento', señales }
   if (ua.tipo === 'agente') return { tipo: 'agente', confianza: 'baja', agente: { operador: ua.operador, producto: ua.producto }, como: 'user_agent', señales }
   if (ua.tipo === 'bot') return { tipo: 'bot_conocido', confianza: 'baja', como: 'user_agent', señales }

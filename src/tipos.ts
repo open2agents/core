@@ -19,6 +19,11 @@ export type Señales = {
    * pasar por navegador (p. ej. los fetchers de asistentes de IA que no se identifican). Sin el campo, no se mira.
    */
   cabecerasNavegador?: { secFetch: boolean; idioma: boolean }
+  /**
+   * La red publicada (Google, OpenAI, Perplexity…) a la que pertenece la IP: así se reconoce a un agente que no
+   * se identifica y a quien dice ser Googlebot sin serlo. null: se miró y no es de ninguna. Sin el campo, no se mira.
+   */
+  redIp?: { operador: string; clase: 'agente' | 'bot'; producto: string } | null
 }
 
 export type Item = {
@@ -82,7 +87,7 @@ export type Aprobacion = {
   resultado: 'aprobado' | 'rechazado'
   en: number
   dispositivo?: string
-  metodo?: 'codigo' | 'passkey'
+  metodo?: 'codigo' | 'passkey' | 'agente' // agente: la persona lo confirmó en el chat de su agente
   mandato_cerrado?: string
 }
 
