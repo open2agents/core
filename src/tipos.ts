@@ -13,6 +13,12 @@ export type Señales = {
   asn?: string
   peticionesUltimoMinuto: number
   firma?: { valida: boolean; operador?: string; keyid?: string }
+  /**
+   * Qué cabeceras de navegador trae la petición. Chrome, Safari y Firefox mandan siempre sec-fetch-* (los
+   * actuales) o accept-language (todos). Si dice ser un navegador y no trae ninguna, es un programa que se hace
+   * pasar por navegador (p. ej. los fetchers de asistentes de IA que no se identifican). Sin el campo, no se mira.
+   */
+  cabecerasNavegador?: { secFetch: boolean; idioma: boolean }
 }
 
 export type Item = {

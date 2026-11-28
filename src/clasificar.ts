@@ -89,8 +89,13 @@ function anotar(s: Señales, ua: LecturaUA, ataque: boolean, ritmo: string): str
   const porUA = { agente: 'ua_agente', bot: 'ua_bot', herramienta: 'ua_herramienta', ausente: 'sin_user_agent', navegador: 'ua_navegador' }
   señales.push(porUA[ua.tipo])
   if (asnDeCentroDeDatos(s?.asn)) señales.push('asn_centro_de_datos')
+  if (navegadorFalso(s, ua)) señales.push('navegador_falso')
   return señales
 }
+
+/** Dice ser un navegador, pero no manda ninguna de las cabeceras que manda cualquier navegador de verdad. */
+const navegadorFalso = (s: Señales, ua: LecturaUA) =>
+  ua.tipo === 'navegador' && !!s?.cabecerasNavegador && s.cabecerasNavegador.secFetch !== true && s.cabecerasNavegador.idioma !== true
 
 export function clasificar(s: Señales): Clasificacion {
   try {
@@ -115,5 +120,7 @@ function clasificarEnSerio(s: Señales): Clasificacion {
   if (ua.tipo === 'agente') return { tipo: 'agente', confianza: 'baja', agente: { operador: ua.operador, producto: ua.producto }, como: 'user_agent', señales }
   if (ua.tipo === 'bot') return { tipo: 'bot_conocido', confianza: 'baja', como: 'user_agent', señales }
   if (ua.tipo === 'herramienta' || ua.tipo === 'ausente') return { tipo: 'scraper', confianza: 'baja', como: 'user_agent', señales }
+  // Confianza baja: se apunta como automatización, pero no se corta (puede ser el asistente de alguien).
+  if (navegadorFalso(s, ua)) return { tipo: 'scraper', confianza: 'baja', como: 'comportamiento', señales }
   return { tipo: 'humano', confianza: 'baja', como: 'nada', señales }
 }

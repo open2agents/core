@@ -67,3 +67,29 @@ test('clasificar: es determinista', () => {
   const s: Señales = { ...base, userAgent: CHATGPT_USER, asn: '16509', peticionesUltimoMinuto: 70 }
   assert.deepEqual(clasificar(s), clasificar(s))
 })
+
+// Un programa que dice ser Chrome pero no manda las cabeceras de un navegador: así llegó el fetcher de Gemini
+// a alvarocarpintero.com (Chrome/124, accept */*, sin sec-fetch ni idioma; 25 páginas en un segundo).
+test('navegador falso: dice ser Chrome y no manda cabeceras de navegador → automatización, sin cortar', () => {
+  const c = clasificar({ ruta: '/', peticionesUltimoMinuto: 1, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36', cabecerasNavegador: { secFetch: false, idioma: false } })
+  assert.equal(c.tipo, 'scraper')
+  assert.equal(c.confianza, 'baja', 'baja: se apunta, pero no se bloquea')
+  assert.ok(c.señales.includes('navegador_falso'))
+})
+
+test('navegadores de verdad no son navegador falso: Safari y Firefox (sin sec-ch-ua), y Safari antiguo (sin sec-fetch)', () => {
+  const ua = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'
+  for (const cab of [{ secFetch: true, idioma: true }, { secFetch: false, idioma: true }, { secFetch: true, idioma: false }]) {
+    const c = clasificar({ ruta: '/', peticionesUltimoMinuto: 1, userAgent: ua, cabecerasNavegador: cab })
+    assert.equal(c.tipo, 'humano', JSON.stringify(cab))
+    assert.ok(!c.señales.includes('navegador_falso'))
+  }
+  // Sin el dato (quien usa core sin mirar cabeceras), como antes.
+  assert.equal(clasificar({ ruta: '/', peticionesUltimoMinuto: 1, userAgent: ua }).tipo, 'humano')
+})
+
+test('navegador falso no tapa lo que ya se sabía: un bot o un agente declarado siguen siéndolo', () => {
+  const sin = { secFetch: false, idioma: false }
+  assert.equal(clasificar({ ruta: '/', peticionesUltimoMinuto: 1, userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', cabecerasNavegador: sin }).tipo, 'bot_conocido')
+  assert.equal(clasificar({ ruta: '/', peticionesUltimoMinuto: 1, userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot', cabecerasNavegador: sin }).tipo, 'agente')
+})
