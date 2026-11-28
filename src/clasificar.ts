@@ -8,13 +8,45 @@ const AGENTES_UA: [RegExp, string, string][] = [
   [/claude-user/i, 'Anthropic', 'Claude-User'],
   [/perplexity-user/i, 'Perplexity', 'Perplexity-User'],
   [/mistralai-user/i, 'Mistral', 'MistralAI-User'],
+  [/meta-externalfetcher/i, 'Meta', 'Meta-ExternalFetcher'],
+  [/duckassistbot/i, 'DuckDuckGo', 'DuckAssistBot'],
 ]
 // Los que publican sus IPs: si el user-agent dice ser uno de ellos y la IP no es suya, es un suplantador.
 // (ChatGPT agent no está: firma con Web Bot Auth y no garantiza salir de los rangos de chatgpt-user.)
 const VERIFICABLES_POR_IP: [RegExp, string][] = [
   [/googlebot/i, 'Google'], [/gptbot|oai-searchbot|chatgpt-user/i, 'OpenAI'], [/perplexitybot|perplexity-user/i, 'Perplexity'],
 ]
-const BOTS_UA = /gptbot|oai-searchbot|claudebot|claude-searchbot|anthropic-ai|perplexitybot|googlebot|google-extended|bingbot|applebot|duckduckbot|yandexbot|baiduspider|ccbot|bytespider|amazonbot|facebookexternalhit|meta-externalagent/i
+// Rastreadores conocidos: quién es cada uno y si es de IA (lee la web para entrenar o para responder) o un buscador.
+const BOTS_UA: [string, string, string, boolean][] = [
+  ['gptbot', 'OpenAI', 'GPTBot', true],
+  ['oai-searchbot', 'OpenAI', 'OAI-SearchBot', true],
+  ['claudebot', 'Anthropic', 'ClaudeBot', true],
+  ['claude-searchbot', 'Anthropic', 'Claude-SearchBot', true],
+  ['anthropic-ai', 'Anthropic', 'anthropic-ai', true],
+  ['perplexitybot', 'Perplexity', 'PerplexityBot', true],
+  ['google-extended', 'Google', 'Google-Extended', true],
+  ['googlebot', 'Google', 'Googlebot', false],
+  ['bingbot', 'Microsoft', 'Bingbot', false],
+  ['applebot', 'Apple', 'Applebot', true],
+  ['duckduckbot', 'DuckDuckGo', 'DuckDuckBot', false],
+  ['yandexbot', 'Yandex', 'YandexBot', false],
+  ['baiduspider', 'Baidu', 'Baiduspider', false],
+  ['ccbot', 'Common Crawl', 'CCBot', true],
+  ['bytespider', 'ByteDance', 'Bytespider', true],
+  ['amazonbot', 'Amazon', 'Amazonbot', true],
+  ['meta-externalagent', 'Meta', 'Meta-ExternalAgent', true],
+  ['facebookexternalhit', 'Meta', 'facebookexternalhit', false],
+]
+/** Operadores de IA: sus agentes y rastreadores leen la web para responder a personas o para entrenar. */
+export const OPERADORES_IA = new Set(['OpenAI', 'Anthropic', 'Perplexity', 'Google', 'Apple', 'Common Crawl', 'ByteDance', 'Amazon', 'Meta', 'Mistral', 'DuckDuckGo'])
+/** ¿Es de IA este rastreador (por su user-agent)? Googlebot no: es el buscador, aunque Google también sea de IA. */
+export function esRastreadorIA(ua: unknown): boolean {
+  if (typeof ua !== 'string') return false
+  const t = ua.slice(0, MAX_UA).toLowerCase()
+  return TOKENS_RASTREADOR_IA.some((x) => t.includes(x))
+}
+/** Lo que identifica a cada rastreador de IA en el user-agent (en minúsculas), para buscarlo también en SQL. */
+export const TOKENS_RASTREADOR_IA = BOTS_UA.filter(([, , , ia]) => ia).map(([token]) => token)
 const HERRAMIENTAS_UA = /^\s*(curl|wget|python-requests|python-urllib|python-httpx|aiohttp|scrapy|go-http-client|java\/|okhttp|libwww-perl|httpie|node-fetch|axios|undici|node$)|headlesschrome|phantomjs/i
 
 const SEGMENTOS_ATAQUE = new Set(['wp-login.php', 'wp-admin', 'xmlrpc.php', 'wp-config.php', 'phpmyadmin', 'debug.log', 'error_log'])
@@ -26,13 +58,15 @@ const MAX_UA = 512
 
 type LecturaUA =
   | { tipo: 'agente'; operador: string; producto: string }
-  | { tipo: 'bot' | 'herramienta' | 'ausente' | 'navegador' }
+  | { tipo: 'bot'; operador: string; producto: string }
+  | { tipo: 'herramienta' | 'ausente' | 'navegador' }
 
 function leerUserAgent(ua: unknown): LecturaUA {
   if (typeof ua !== 'string' || ua.trim() === '') return { tipo: 'ausente' }
   const texto = ua.slice(0, MAX_UA)
   for (const [patron, operador, producto] of AGENTES_UA) if (patron.test(texto)) return { tipo: 'agente', operador, producto }
-  if (BOTS_UA.test(texto)) return { tipo: 'bot' }
+  const minus = texto.toLowerCase()
+  for (const [token, operador, producto] of BOTS_UA) if (minus.includes(token)) return { tipo: 'bot', operador, producto }
   if (HERRAMIENTAS_UA.test(texto)) return { tipo: 'herramienta' }
   // Todos los navegadores de verdad empiezan por Mozilla/ (Opera antiguo, por Opera/). Lo demás es un programa.
   if (!/^\s*(mozilla|opera)\//i.test(texto)) return { tipo: 'herramienta' }
@@ -142,7 +176,7 @@ function clasificarEnSerio(s: Señales): Clasificacion {
   if (suplantaPorIp(s)) return { tipo: 'scraper', confianza: 'baja', como: 'comportamiento', señales }
   if (ritmo === 'alto') return { tipo: 'scraper', confianza: 'media', como: 'comportamiento', señales }
   if (ua.tipo === 'agente') return { tipo: 'agente', confianza: 'baja', agente: { operador: ua.operador, producto: ua.producto }, como: 'user_agent', señales }
-  if (ua.tipo === 'bot') return { tipo: 'bot_conocido', confianza: 'baja', como: 'user_agent', señales }
+  if (ua.tipo === 'bot') return { tipo: 'bot_conocido', confianza: 'baja', agente: { operador: ua.operador, producto: ua.producto }, como: 'user_agent', señales }
   if (ua.tipo === 'herramienta' || ua.tipo === 'ausente') return { tipo: 'scraper', confianza: 'baja', como: 'user_agent', señales }
   // Confianza baja: se apunta como automatización, pero no se corta (puede ser el asistente de alguien).
   if (navegadorFalso(s, ua)) return { tipo: 'scraper', confianza: 'baja', como: 'comportamiento', señales }

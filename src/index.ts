@@ -1,6 +1,6 @@
 export type * from './tipos.ts'
 export { VERSION_CORE } from './canonico.ts'
-export { clasificar, UMBRAL_RITMO, normalizarRuta, esRutaDeAtaque } from './clasificar.ts'
+export { clasificar, UMBRAL_RITMO, normalizarRuta, esRutaDeAtaque, esRastreadorIA, OPERADORES_IA, TOKENS_RASTREADOR_IA } from './clasificar.ts'
 export { verificarMandato, emitirMandato, idEmisor, VCT_ABIERTO, VCT_CERRADO, MAX_TOKEN, MAX_VIDA_S } from './mandato.ts'
 export { visar } from './visar.ts'
 export { decidir, habriaSido, hashCarrito, normalizarTienda, politicaEfectiva, POLITICA_POR_DEFECTO, REGLA_NO_DEVOLVIBLE, MAX_ITEMS, MAX_UNIDADES } from './decidir.ts'
