@@ -172,15 +172,37 @@ export type Aprobacion = {
   //   No prueba que fuera una persona: un agente que maneja un navegador también puede marcarla.
   metodo?: 'codigo' | 'passkey' | 'agente' | 'declarado_por_agente' | 'checkout'
   mandato_cerrado?: string
+  /** Con qué prueba aprobó la persona (issue #115). Los expedientes del formulario antiguo no lo llevan: su nivel es su `metodo`. */
+  nivel?: NivelAprobacion
+  /** Por dónde llegó la aprobación. */
+  via?: ViaAprobacion
+  /** Identificador seudónimo de la cuenta de Open2Agents para esta tienda (hash de cuenta + tienda): la tienda no ve el email. */
+  cuenta_seudonimo?: string
+  /** sha256 del token de aprobación firmado por Open2Agents. */
+  token_hash?: string
+  /** Primera compra de esta cuenta en esta tienda (o llave de menos de 24 h): vale menos. */
+  primera_vez?: boolean
+  /** El carrito lo escribió el agente; la tienda no dio el suyo. */
+  carrito_declarado?: boolean
+  /** Hash del carrito aprobado (el que firma Open2Agents): el del envío del pago tiene que ser el mismo. */
+  carrito_hash?: string
+  /** Subtotal aprobado en céntimos (sin envío) y si el total aprobado incluía el envío. */
+  subtotal?: number
+  envio_incluido?: boolean
+  /** HMAC (clave de la instalación) del email de la cuenta que aprobó: se compara con el email del pedido. */
+  email_hmac?: string
+  /** De dónde salió el email que ataba la aprobación: «cuenta» (sesión iniciada en la tienda; solo esa cuenta podía aprobar) o «ninguno» (cualquier cuenta podía). */
+  email_origen?: 'cuenta' | 'ninguno'
 }
 
 /**
  * mandato_emisor: mandato válido de la cartera o el banco (AP2, Visa, Mastercard). passkey: la persona aprobó con su
- * llave. passkey_nueva: con una llave creada hace menos de 24 h (vale menos: tiene tope). mcp_cliente: lo aprobó la
+ * llave. passkey_nueva: con una llave creada hace menos de 24 h o en su primera compra en esta tienda (vale menos).
+ * confianza: la aprobó sola el mandato «confía en esta tienda» que la persona firmó antes con su llave. mcp_cliente: lo aprobó la
  * aplicación del chat (pregunta del cliente MCP). checkout: un checkout real de la tienda. declarado_por_agente: el
  * agente dice que la persona confirmó; nadie más lo ha visto.
  */
-export type NivelAprobacion = 'mandato_emisor' | 'passkey' | 'passkey_nueva' | 'mcp_cliente' | 'checkout' | 'declarado_por_agente'
+export type NivelAprobacion = 'mandato_emisor' | 'passkey' | 'passkey_nueva' | 'confianza' | 'mcp_cliente' | 'checkout' | 'declarado_por_agente'
 /** mandato: lo trae el agente. tarjeta: tarjeta MCP en el chat. enlace: enlace o QR a open2agents.com/a/<id>. confianza: «confía en esta tienda». formulario: el formulario antiguo. */
 export type ViaAprobacion = 'mandato' | 'tarjeta' | 'enlace' | 'confianza' | 'formulario'
 
