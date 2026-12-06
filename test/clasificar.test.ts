@@ -96,3 +96,25 @@ test('navegador falso no tapa lo que ya se sabía: un bot o un agente declarado 
   assert.equal(clasificar({ ruta: '/', peticionesUltimoMinuto: 1, userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', cabecerasNavegador: sin }).tipo, 'bot_conocido')
   assert.equal(clasificar({ ruta: '/', peticionesUltimoMinuto: 1, userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot', cabecerasNavegador: sin }).tipo, 'agente')
 })
+
+// #111: las comprobaciones de Open2Agents no cuentan como visitantes de la tienda
+const UA_COMPROBACION_GPTBOT = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot) Open2Agents-Comprobacion/1.0'
+test('#111: el instalador y el diagnóstico salen como «Open2Agents (comprobación)», no como scraper', () => {
+  for (const ua of ['Mozilla/5.0 (open2agents-instalador)', 'Mozilla/5.0 (compatible; Open2Agents-Revision/1.0; +https://open2agents.com)', UA_COMPROBACION_GPTBOT]) {
+    const c = clasificar({ userAgent: ua, ruta: '/', peticionesUltimoMinuto: 1, redIp: null } as Señales)
+    assert.equal(c.tipo, 'bot_conocido', ua)
+    assert.equal(c.agente?.operador, 'Open2Agents', ua)
+  }
+})
+test('#111: la comprobación con el nombre de GPTBot desde una IP que no es de OpenAI no es un suplantador', () => {
+  const c = clasificar({ userAgent: UA_COMPROBACION_GPTBOT, ruta: '/', peticionesUltimoMinuto: 1, redIp: null } as Señales)
+  assert.ok(!c.señales.includes('ip_no_es_del_operador'))
+})
+test('#111: una herramienta con «open2agents» en el user-agent sigue siendo scraper (y se le aplica su límite)', () => {
+  for (const ua of ['python-requests/2.31 open2agents', 'curl/8 Open2Agents-Comprobacion/1.0'])
+    assert.equal(clasificar({ userAgent: ua, ruta: '/', peticionesUltimoMinuto: 50 } as Señales).tipo, 'scraper', ua)
+})
+test('#111: llevar «open2agents» en el user-agent no salta el ritmo ni las rutas de ataque', () => {
+  assert.equal(clasificar({ userAgent: 'open2agents', ruta: '/', peticionesUltimoMinuto: UMBRAL_RITMO + 1 } as Señales).tipo, 'scraper')
+  assert.equal(clasificar({ userAgent: 'open2agents', ruta: '/wp-login.php', peticionesUltimoMinuto: 1 } as Señales).tipo, 'scraper')
+})

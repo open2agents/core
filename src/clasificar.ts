@@ -37,12 +37,19 @@ const BOTS_UA: [string, string, string, boolean][] = [
   ['meta-externalagent', 'Meta', 'Meta-ExternalAgent', true],
   ['facebookexternalhit', 'Meta', 'facebookexternalhit', false],
 ]
+/** Los user-agents exactos de las comprobaciones de Open2Agents (instalador, diagnóstico, revisión). Solo esos:
+ * «python-requests open2agents» sigue siendo una herramienta. Quien copie uno entero pasa por bot conocido sin IP
+ * verificada (como quien dice ser Bingbot); el ritmo y las rutas de ataque van antes y lo siguen parando. */
+export const TOKEN_PROPIO = 'open2agents-comprobacion/'
+const UA_PROPIO = /^mozilla\/5\.0 (?:\(open2agents-instalador\)$|\(compatible; open2agents-revision\/\d|.*\) open2agents-comprobacion\/\d)/i
+export const esPropio = (ua: unknown) => typeof ua === 'string' && UA_PROPIO.test(ua.slice(0, MAX_UA).trim())
 /** Operadores de IA: sus agentes y rastreadores leen la web para responder a personas o para entrenar. */
 export const OPERADORES_IA = new Set(['OpenAI', 'Anthropic', 'Perplexity', 'Google', 'Apple', 'Common Crawl', 'ByteDance', 'Amazon', 'Meta', 'Mistral', 'DuckDuckGo'])
 /** ¿Es de IA este rastreador (por su user-agent)? Googlebot no: es el buscador, aunque Google también sea de IA. */
 export function esRastreadorIA(ua: unknown): boolean {
   if (typeof ua !== 'string') return false
   const t = ua.slice(0, MAX_UA).toLowerCase()
+  if (esPropio(t)) return false
   return TOKENS_RASTREADOR_IA.some((x) => t.includes(x))
 }
 /** Lo que identifica a cada rastreador de IA en el user-agent (en minúsculas), para buscarlo también en SQL. */
@@ -64,6 +71,8 @@ type LecturaUA =
 function leerUserAgent(ua: unknown): LecturaUA {
   if (typeof ua !== 'string' || ua.trim() === '') return { tipo: 'ausente' }
   const texto = ua.slice(0, MAX_UA)
+  // Las comprobaciones de Open2Agents (instalador, diagnóstico, avisos): no son un visitante de la tienda.
+  if (esPropio(texto)) return { tipo: 'bot', operador: 'Open2Agents', producto: 'Open2Agents (comprobación)' }
   for (const [patron, operador, producto] of AGENTES_UA) if (patron.test(texto)) return { tipo: 'agente', operador, producto }
   const minus = texto.toLowerCase()
   for (const [token, operador, producto] of BOTS_UA) if (minus.includes(token)) return { tipo: 'bot', operador, producto }
@@ -136,7 +145,7 @@ function anotar(s: Señales, ua: LecturaUA, ataque: boolean, ritmo: string): str
 
 /** Dice ser un bot o agente que publica sus IPs, y la IP (conocida y mirada) no es de ese operador. */
 function suplantaPorIp(s: Señales): boolean {
-  if (s?.redIp === undefined || typeof s?.userAgent !== 'string') return false
+  if (s?.redIp === undefined || typeof s?.userAgent !== 'string' || esPropio(s.userAgent)) return false
   const quien = VERIFICABLES_POR_IP.find(([re]) => re.test(s.userAgent!.slice(0, MAX_UA)))?.[1]
   return !!quien && s.redIp?.operador !== quien
 }
