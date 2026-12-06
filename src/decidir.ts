@@ -90,7 +90,7 @@ function caminoAumentante(cap: number[][], s: number, t: number): number[] | nul
   return previo[t] === -1 ? null : previo
 }
 
-function flujoMaximo(cantidades: number[], capacidades: number[], acepta: boolean[][]): number {
+export function flujoMaximo(cantidades: number[], capacidades: number[], acepta: boolean[][]): number {
   const V = cantidades.length
   const n = V + capacidades.length + 2
   const s = n - 2

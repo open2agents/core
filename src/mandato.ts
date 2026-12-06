@@ -1,7 +1,8 @@
 import { createPublicKey, randomUUID, verify } from 'node:crypto'
 import { SignJWT, importJWK } from 'jose'
 import { esObjeto, sha256B64url } from './canonico.ts'
-import type { ClaveEmisor, JwkEc, LineaMandato, MandatoVerificado, Motivo, ResultadoVerificacion } from './tipos.ts'
+import { verificarMandatoAp2 } from './mandato-ap2.ts'
+import type { ClaveEmisor, ContextoMandato, EmisoresMandato, JwkEc, LineaMandato, MandatoVerificado, Motivo, ResultadoVerificacion } from './tipos.ts'
 
 export const VCT_ABIERTO = 'mandate.checkout.open.1'
 export const VCT_CERRADO = 'mandate.checkout.1'
@@ -119,9 +120,16 @@ function verificar(token: string, ahora: number, confianza: string[], usados: Se
   return { ok: true, mandato: { tipo, emisor: carga.iss, ...restricciones, exp: carga.exp as number, jti: carga.jti, token } }
 }
 
-export function verificarMandato(token: string, ahora: number, emisoresConfianza: string[], usados: Set<string>): ResultadoVerificacion {
+/**
+ * Dos formatos, distinguidos por la forma del token:
+ *  - SD-JWT de AP2 v0.2 (lleva `~`): emisor por `kid` en `emisoresConfianza.ap2`; necesita `contexto` (tienda y carrito).
+ *  - JWS con `jwk` en la cabecera: emisor por idEmisor en la lista (o en `.propios`).
+ */
+export function verificarMandato(token: string, ahora: number, emisoresConfianza: string[] | EmisoresMandato, usados: Set<string>, contexto?: ContextoMandato): ResultadoVerificacion {
   try {
-    return verificar(token, ahora, emisoresConfianza, usados)
+    const conjunto = !Array.isArray(emisoresConfianza) && esObjeto(emisoresConfianza) ? emisoresConfianza : null
+    if (typeof token === 'string' && token.includes('~')) return verificarMandatoAp2(token, ahora, conjunto && esObjeto(conjunto.ap2) ? conjunto.ap2 : {}, usados, contexto)
+    return verificar(token, ahora, conjunto ? (Array.isArray(conjunto.propios) ? conjunto.propios : []) : (emisoresConfianza as string[]), usados)
   } catch {
     return no('sin_mandato')
   }

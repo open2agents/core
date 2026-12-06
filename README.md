@@ -99,6 +99,58 @@ Cada entrada de `emisoresConfianza` es **`<iss>#<huella>`**, donde la huella es 
 
 El cerrado (`mandate.checkout.1`) lleva además `checkout_hash` = `hashCarrito(carrito)`. Un abierto con `checkout_hash` o un cerrado sin él se rechazan (`sin_mandato`). Listas de más de 100 elementos o tokens de más de 16 KB, también.
 
+Este es el formato JWS (con `jwk` en la cabecera). El de los emisores de carteras y bancos es el de AP2 v0.2, abajo. Los dos dan `nivel: 'mandato_emisor'` en `probarMandatoEmisor`.
+
+### Mandatos de AP2 v0.2 (SD-JWT)
+
+`verificarMandato(token, ahora, emisores, usados, contexto)` distingue el formato por la forma del token: si lleva `~` es una cadena SD-JWT de [AP2 v0.2](https://github.com/google-agentic-commerce/AP2/blob/main/docs/ap2/agent_authorization.md) (Delegate SD-JWT); si no, el JWS propio. Para AP2 hace falta `contexto: { tienda, carrito, pago?, claveCheckout?, checkoutJwt?, nonce? }`: el mandato se comprueba contra la tienda y el carrito que calcula la tienda, no contra lo que diga el agente. Sin contexto: `sin_mandato` (`detalle: 'sin_contexto'`).
+
+La cadena tiene dos saltos, `raíz~d1~…~~cierre~d1~…~`:
+
+1. **Raíz** (`typ` ausente, `dc+sd-jwt` o `vc+sd-jwt`), firmada por el emisor (ES256, `kid` en la cabecera). Su `delegate_payload` es el mandato abierto `mandate.checkout.open.1`, con `constraints`, `exp` y la clave del agente en `cnf`.
+2. **Cierre** (`typ: kb+sd-jwt`), firmado con la clave `cnf`. Lleva `aud`, `nonce`, `iat` y `sd_hash` (el hash de la raíz con sus divulgaciones). Su `delegate_payload` es el mandato cerrado `mandate.checkout.1` con el `checkout_hash`.
+
+Qué se comprueba, en orden (y el `motivo` si falla; `detalle` dice el paso exacto):
+
+| Paso | Si falla |
+|---|---|
+| El `kid` de la raíz está en la lista de emisores y su firma ES256 cuadra | `emisor_no_confiable` |
+| La raíz no lleva `typ` (así la emite el SDK de AP2, `header_parameters` con `typ=None`), o lleva `dc+sd-jwt` / `vc+sd-jwt`. Un `typ` de cierre (`kb+…`) o cualquier otro (también el `example+sd-jwt` de los ejemplos del spec) no vale | `sin_mandato` (`raiz_es_cierre`, `typ_raiz`) |
+| Exactamente dos saltos: no se admiten saltos intermedios (`kb+sd-jwt+kb`) | `sin_mandato` (`cadena_larga`) |
+| Divulgaciones (RFC 9901): cada una casa con un digest firmado (`_sd` o `{"...": d}`, algoritmo `_sd_alg`), ninguna repetida ni suelta, y ningún digest sale dos veces en la carga aunque no se divulgue | `sin_mandato` |
+| Hay cierre, firmado con la clave `cnf`, con `sd_hash` de esta raíz | `sin_mandato` (`sin_kb`, `firma_kb`, `sd_hash`) |
+| `aud` es esta tienda (con o sin `https://` y `www.`) | `fuera_de_mandato:tienda` |
+| Si la tienda dio un nonce (`contexto.nonce`), el `nonce` del cierre es ese | `sin_mandato` (`nonce_esperado`) |
+| `exp` del abierto en el futuro (y a menos de 30 días); `iat` del cierre de hace menos de 5 minutos | `mandato_caducado` |
+| Los reclamos preestablecidos del abierto llegan iguales al cerrado | `sin_mandato` |
+| `checkout.allowed_merchants`: el `website` de algún comercio divulgado es esta tienda | `fuera_de_mandato:tienda` |
+| `checkout.line_items`: flujo máximo exacto (cada línea con su cantidad, cada unidad del carrito en una línea) | `fuera_de_mandato:linea` / `:cantidad` |
+| Una restricción de tipo desconocido (lo pide AP2) | `sin_mandato` |
+| El mandato no se ha usado (`usados` tiene `ap2:<hash de la raíz>`) | `mandato_usado` |
+| `checkout_hash` = hash del `checkout_jwt`; si la tienda firma checkouts, que sea suyo, de este carrito y no caducado | `fuera_de_mandato:linea` |
+| Si viene `pago` (Payment Mandate): misma cadena, `transaction_id` = `checkout_hash`, `payment_amount` = total del carrito, `payment.amount_range` y `payment.allowed_payees` | `fuera_de_mandato:importe` / `:tienda` |
+
+**Importes en céntimos.** `payment_amount.amount` y `amount_range.max/min` van en unidades menores de ISO 4217, como `Carrito.total` (AP2 v0.2, `code/sdk/schemas/ap2/types/amount.json`: «Amount in minor units, according to the ISO-4217 spec»; `payment_mandate.json`: «integer minor units per ISO 4217, e.g., 27999 = $279.99»). **Sin Payment Mandate no hay límite de importe**: el resultado lo dice con `ap2.sin_limite_importe: true` (y `prueba.limites.sin_limite_importe` en `probarMandatoEmisor`). El mandato de checkout fija productos y cantidades, no precios; quien integre decide si eso le basta o pone un tope.
+
+**Rechazo estricto:** sin `allowed_merchants` (`fuera_de_mandato:tienda`, `detalle: 'sin_allowed_merchants'`) o sin `line_items` (`fuera_de_mandato:linea`, `detalle: 'sin_line_items'`) el mandato se rechaza, aunque AP2 los permita opcionales: un mandato que no dice dónde ni qué no autoriza una compra sin preguntar a la persona. Un mandato abierto vale para **una** compra (AP2 no permite repartirlo entre varios checkouts): el `jti` que devuelve es el hash de la raíz, así que otro cierre con otro `nonce` sobre la misma raíz también sale `mandato_usado`. Pero `usados` es de cada tienda: **un mandato abierto con varias tiendas en `allowed_merchants` se puede gastar una vez en cada una** (cada cierre lleva el `aud` de su tienda). Para una sola compra en total, el emisor tiene que poner una sola tienda. Como en el formato propio, `verificarMandato` no apunta el `jti`: lo hace quien deja pasar la compra.
+
+El resultado es un `MandatoVerificado` de `tipo: 'abierto'` (con `tiendas`, `lineas` y, si hubo Payment Mandate, `max_total`), así que `decidir` lo trata igual que uno propio, más `ap2: { kid, checkout_hash, checkout_firmado, aud, nonce, iat, pago? | sin_limite_importe }`.
+
+**Emisores de confianza.** AP2 no define un JWKS: cada verificador tiene su lista. `leerEmisoresMandato(texto)` lee la variable `O2A_EMISORES_MANDATO`: idEmisor del formato JWS separados por comas (como hasta ahora), o JSON `{ "<kid>": { "nombre": "…", "jwk": { EC P-256 } } }` para emisores de AP2 (o una lista que mezcle las dos cosas). La lista por defecto de AP2 está vacía (`EMISORES_AP2_POR_DEFECTO`).
+
+**El checkout firmado por la tienda.** AP2 ata el mandato cerrado a un `checkout_jwt` que firma el comercio. Flujo:
+
+1. La instalación tiene un par de claves P-256 (`crearClaveCheckout()`; la privada se guarda como secreto).
+2. Cuando el agente va a pagar, la tienda calcula el carrito y le da `firmarCheckout(carrito, privada, { ahora })`: un JWT ES256 con la forma de checkout de UCP, `o2a_carrito = hashCarrito(carrito)` y 15 minutos de vida.
+3. El agente pone ese JWT en el mandato cerrado (`checkout_jwt`, divulgado) y su `checkout_hash` (`hashCheckout(jwt)`), y lo cierra con su clave `cnf`.
+4. Al pagar, la tienda verifica con `contexto.claveCheckout` (la pública): firma suya, hash igual, mismo carrito, no caducado. Entonces `ap2.checkout_firmado` es `true`. Sin `claveCheckout`, el mandato puede valer igual por sus restricciones, pero `checkout_firmado` queda en `false`.
+
+**Para la puerta de compra**, `probarMandatoEmisor(token, { ahora, emisores, usados, tienda, carrito, … })` hace todo lo anterior más la cobertura de `decidir` y devuelve el tipo común de la aprobación: `{ ok: true, prueba: { nivel: 'mandato_emisor', via: 'mandato', emisor, formato: 'ap2' | 'jws', limites, jti, checkout_firmado, mandato } }` o `{ ok: false, motivo, detalle }`. `nivel` y `via` usan los tipos `NivelAprobacion` y `ViaAprobacion` de `Aprobacion`. El JWS antiguo (con `jwk` en la cabecera, de un idEmisor de la lista) se sigue verificando y sale igual, con `formato: 'jws'`. La confianza de «confía en esta tienda» (`passkey` / `confianza`) no sale de aquí: la da el servicio central de aprobaciones.
+
+**Por qué `node:crypto` y no WebCrypto.** `verificarMandato` es síncrona por contrato (`visar` también) y WebCrypto solo da promesas. El SD-JWT (`src/sd-jwt.ts`) va con `node:crypto` (`createHash`, `verify` con `ieee-p1363`), como el resto de core, sin `Buffer` y sin dependencias nuevas: está en Node ≥ 24 y en Workers con `nodejs_compat`.
+
+**Vectores.** `test/vectores-ap2.json` trae los tres ejemplos codificados de `docs/ap2/checkout_mandate.md` (commit `e1ea56d`): se parten y sus divulgaciones casan con los digests del spec, pero su clave de emisor no se publica, así que no sirven para comprobar la firma. Los vectores firmados son los de `demo-mandatos` (`crearMandatoAp2Demo`, `crearPagoAp2Demo`, claves `CLAVES_AP2_DEMO`, emisor `KID_AP2_DEMO`). Todavía no hay mandatos de AP2 de producción con los que probar.
+
 ### Qué hace `decidir`
 
 | Quién | Qué sale |
@@ -142,11 +194,13 @@ Los textos que salen de `core` (títulos de las líneas del mandato, `operador`,
 
 ### Otras cosas exportadas
 
-`visar`, `MAX_VIDA_S`, `idEmisor`, `hashCarrito`, `habriaSido`, `politicaEfectiva`, `verificarCadena`, `normalizarRuta`, `esRutaDeAtaque`, `normalizarTienda`, `UMBRAL_RITMO` (60 peticiones por minuto), `POLITICA_POR_DEFECTO`, `REGLA_NO_DEVOLVIBLE`, `VCT_ABIERTO`, `VCT_CERRADO`, `VERSION_CORE`. Tipos de más: `Señales`, `Regla`, `LineaMandato`, `JwkEc`, `ClaveEmisor` (`{ privada, publica }` en JWK EC P-256), `Aprobacion`, `DatosExpediente`, `Expediente`, `ResultadoVerificacion`.
+`visar`, `MAX_VIDA_S`, `idEmisor`, `hashCarrito`, `habriaSido`, `politicaEfectiva`, `verificarCadena`, `normalizarRuta`, `esRutaDeAtaque`, `normalizarTienda`, `UMBRAL_RITMO` (60 peticiones por minuto), `POLITICA_POR_DEFECTO`, `REGLA_NO_DEVOLVIBLE`, `VCT_ABIERTO`, `VCT_CERRADO`, `VERSION_CORE`. De AP2: `verificarMandatoAp2`, `probarMandatoEmisor`, `emitirMandatoAp2` (y `sd()` para marcar lo divulgable), `leerEmisoresMandato`, `firmarCheckout`, `hashCheckout`, `crearClaveCheckout`, `cuadranLineas`, `dominioDe`, `EMISORES_AP2_POR_DEFECTO`, `VCT_PAGO_ABIERTO`, `VCT_PAGO`, `MAX_TOKEN_AP2`, `MAX_EDAD_CIERRE_S`; tipos `EmisoresMandato`, `EmisorAp2`, `ContextoMandato`, `DatosAp2`, `PruebaMandatoEmisor`, `ResultadoMandatoEmisor`, `NivelAprobacion`, `ViaAprobacion`, `LimitesMandato`. El expediente admite `agente_verificado_por: 'visa' | 'mastercard'` (lo pone la aduana con una firma TAP válida). Tipos de más: `Señales`, `Regla`, `LineaMandato`, `JwkEc`, `ClaveEmisor` (`{ privada, publica }` en JWK EC P-256), `Aprobacion`, `DatosExpediente`, `Expediente`, `ResultadoVerificacion`.
 
 ### `demo-mandatos`
 
 `CLAVES_DEMO` son **claves de demo generadas para esto, publicadas en el repo: no sirven para nada real.** `crearMandatosDemo(ahora?, carrito?)` da los seis tokens de la demo: `valido`, `autofirmado`, `caducado`, `fuera_de_importe`, `fuera_de_linea` y `cerrado` (con el `checkout_hash` del carrito). También `CARRITO_DEMO`, `TIENDA_DEMO`, `EMISOR_DEMO`, `EMISORES_CONFIANZA_DEMO` y `lineasPara(carrito)`.
+
+Para AP2: `CLAVES_AP2_DEMO` (emisor, agente y la clave de checkout de la tienda, igual de públicas e inútiles), `KID_AP2_DEMO`, `EMISORES_AP2_DEMO` (los dos formatos), `abiertoAp2Para(carrito, exp, tienda?)`, `crearMandatoAp2Demo(opciones)` y `crearPagoAp2Demo(opciones)`.
 
 ## Licencia
 
