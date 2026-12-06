@@ -1,0 +1,2068 @@
+{
+ "_": "GENERADO por scripts/vectores.ts desde packages/core/test/casos-clasificar.ts: no editar a mano.",
+ "clasificar": [
+  {
+   "nombre": "escena: humano navegando con el móvil",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "escena: agente de demo con firma de un directorio de confianza",
+   "entrada": {
+    "userAgent": "open2agents-demo-agent/1.0",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "open2agents",
+     "keyid": "demo-ed25519"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "open2agents",
+     "producto": "open2agents",
+     "keyid": "demo-ed25519"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "rastreador firmado (AhrefsBot): bot conocido, no agente",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "ahrefs.com",
+     "keyid": "k"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "ahrefs.com",
+     "producto": "AhrefsBot",
+     "keyid": "k"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "rastreador firmado (ExaSearchBot-Images)",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; ExaSearchBot-Images/1.0; +https://images.crawler.exa.ai)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "images.crawler.exa.ai"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "images.crawler.exa.ai",
+     "producto": "ExaSearchBot-Images"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "rastreador firmado (ibou-search)",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; ibou-search/2.0; +https://ibou.com/crawlers.html)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "ibou.io"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "ibou.io",
+     "producto": "ibou-search"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "rastreador firmado sin Mozilla (AprycoBot)",
+   "entrada": {
+    "userAgent": "AprycoBot/0.1 (+https://apryco.com/bot)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "apryco.com"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "apryco.com",
+     "producto": "AprycoBot"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_herramienta",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "bot conocido firmado (DuckDuckBot)",
+   "entrada": {
+    "userAgent": "DuckDuckBot/1.1; (+http://duckduckgo.com/duckduckbot.html)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "bot.duckduckgo.com"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "bot.duckduckgo.com",
+     "producto": "DuckDuckBot"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_bot",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "ChatGPT-User firmado sigue siendo agente (su URL lleva /bot)",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "OpenAI"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "ChatGPT-User"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "agente firmado con navegador (ChatGPT agent): agente",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "OpenAI"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "OpenAI"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "agente firmado con user-agent propio: agente",
+   "entrada": {
+    "userAgent": "o2a-e2e-agent/1.0",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "http-message-signatures-example.research.cloudflare.com"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "http-message-signatures-example.research.cloudflare.com",
+     "producto": "http-message-signatures-example.research.cloudflare.com"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "móvil CUBOT firmado no es rastreador",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; CUBOT X30 Build/SP1A.210812.016) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "agente.example"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "agente.example",
+     "producto": "agente.example"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "agente con «/bot» en una URL sin esquema sigue siendo agente",
+   "entrada": {
+    "userAgent": "MyShopAgent/1.0 (+example.com/bot)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "example.com"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "example.com",
+     "producto": "example.com"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "firma válida de un directorio desconocido",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "media",
+    "agente": {
+     "operador": "desconocido",
+     "producto": "desconocido"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "escena: agente que solo se declara (curl con ChatGPT-User)",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "baja",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "ChatGPT-User"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "escena: firma falsa con User-Agent de ChatGPT",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": false,
+     "operador": "OpenAI",
+     "keyid": "k"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "baja",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "ChatGPT-User"
+    },
+    "como": "user_agent",
+    "señales": [
+     "firma_invalida",
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "firma falsa con navegador: no cuenta y sale humano",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": false,
+     "operador": "OpenAI"
+    }
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "firma_invalida",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "programa con user-agent propio, sin Mozilla/: herramienta",
+   "entrada": {
+    "userAgent": "o2a-bench-agent/1.0",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "user_agent",
+    "señales": [
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "navegador antiguo que empieza por Opera/: humano",
+   "entrada": {
+    "userAgent": "Opera/9.80 (Windows NT 6.1) Presto/2.12.388 Version/12.18",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "escena: scraper con ruta de ataque",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/wp-login.php",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "ruta .env",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/.env",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "ruta phpmyadmin",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/phpmyadmin/index.php",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "ruta .git/config",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/.git/config",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "escena: scraper con 100 páginas en 10 s",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 600
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "media",
+    "como": "comportamiento",
+    "señales": [
+     "ritmo_alto",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "ritmo justo en el umbral no es scraper",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 60
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "ritmo por encima del umbral es scraper",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 61
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "media",
+    "como": "comportamiento",
+    "señales": [
+     "ritmo_alto",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "GPTBot es bot conocido",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "GPTBot"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "Googlebot es bot conocido",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Google",
+     "producto": "Googlebot"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "ClaudeBot es bot conocido de Anthropic",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Anthropic",
+     "producto": "ClaudeBot"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "GPTBot es de OpenAI",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "GPTBot"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "Meta-ExternalFetcher es agente (lo lanza una persona)",
+   "entrada": {
+    "userAgent": "meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Meta",
+     "producto": "Meta-ExternalFetcher"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "Claude-User es agente",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Anthropic",
+     "producto": "Claude-User"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "Perplexity-User es agente",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Perplexity-User/1.0)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Perplexity",
+     "producto": "Perplexity-User"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "curl sin más es una herramienta: scraper de confianza baja",
+   "entrada": {
+    "userAgent": "curl/8.7.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "user_agent",
+    "señales": [
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "python-requests es herramienta",
+   "entrada": {
+    "userAgent": "python-requests/2.32.3",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "user_agent",
+    "señales": [
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "sin User-Agent: scraper de confianza baja",
+   "entrada": {
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "user_agent",
+    "señales": [
+     "sin_user_agent"
+    ]
+   }
+  },
+  {
+   "nombre": "IP de centro de datos sola solo anota la señal",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "asn": "16509"
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador",
+     "asn_centro_de_datos"
+    ]
+   }
+  },
+  {
+   "nombre": "IP de centro de datos con prefijo AS",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "asn": "AS14061"
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador",
+     "asn_centro_de_datos"
+    ]
+   }
+  },
+  {
+   "nombre": "ruta de ataque gana al User-Agent de ChatGPT",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "ruta": "/wp-login.php",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "ritmo alto gana al User-Agent de ChatGPT",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 1000
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "media",
+    "como": "comportamiento",
+    "señales": [
+     "ritmo_alto",
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "la firma válida gana al ritmo alto",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 1000,
+    "firma": {
+     "valida": true,
+     "operador": "OpenAI"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "OpenAI"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ritmo_alto",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: navegador falso (fetcher de Gemini)",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "cabecerasNavegador": {
+     "secFetch": false,
+     "idioma": false
+    }
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "comportamiento",
+    "señales": [
+     "ua_navegador",
+     "navegador_falso"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Safari sin sec-fetch pero con idioma",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "cabecerasNavegador": {
+     "secFetch": false,
+     "idioma": true
+    }
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Googlebot sin cabeceras de navegador",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "cabecerasNavegador": {
+     "secFetch": false,
+     "idioma": false
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Google",
+     "producto": "Googlebot"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: IP publicada de agente de Google con Chrome",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": {
+     "operador": "Google",
+     "clase": "agente",
+     "producto": "a petición de una persona"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "Google",
+     "producto": "a petición de una persona"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ua_navegador",
+     "ip_publicada"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: IP publicada de bot de OpenAI con GPTBot",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": {
+     "operador": "OpenAI",
+     "clase": "bot",
+     "producto": "GPTBot"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "GPTBot"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ua_bot",
+     "ip_publicada"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: IP publicada gana al ritmo alto",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 500,
+    "redIp": {
+     "operador": "Google",
+     "clase": "agente",
+     "producto": "x"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "Google",
+     "producto": "x"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ritmo_alto",
+     "ua_navegador",
+     "ip_publicada"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Googlebot desde una IP que no es de Google: suplantador",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": null
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "comportamiento",
+    "señales": [
+     "ua_bot",
+     "ip_no_es_del_operador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: GPTBot desde una IP de Google: suplantador",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": {
+     "operador": "Google",
+     "clase": "bot",
+     "producto": "Googlebot"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "Google",
+     "producto": "Googlebot"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ua_bot",
+     "ip_publicada",
+     "ip_no_es_del_operador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ChatGPT-User desde una IP que no es de OpenAI",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": null
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "comportamiento",
+    "señales": [
+     "ua_agente",
+     "ip_no_es_del_operador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Claude-User sin red publicada no es suplantador",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": null
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Anthropic",
+     "producto": "Claude-User"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: comprobación de Open2Agents",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (open2agents-instalador)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": null
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Open2Agents",
+     "producto": "Open2Agents (comprobación)"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: revisión de Open2Agents",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Open2Agents-Revision/1.0; +https://open2agents.com)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Open2Agents",
+     "producto": "Open2Agents (comprobación)"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: comprobación con nombre de GPTBot",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot) Open2Agents-Comprobacion/1.0",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": null
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Open2Agents",
+     "producto": "Open2Agents (comprobación)"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: herramienta con open2agents",
+   "entrada": {
+    "userAgent": "python-requests/2.31 open2agents",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 50
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "user_agent",
+    "señales": [
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: firma válida en ruta de ataque: scraper con agente",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "ruta": "/wp-login.php",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "OpenAI",
+     "keyid": "k9"
+    }
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "ChatGPT-User",
+     "keyid": "k9"
+    },
+    "como": "comportamiento",
+    "señales": [
+     "firma_valida",
+     "ruta_de_ataque",
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: rastreador firmado en ruta de ataque",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)",
+    "ruta": "/.env",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "ahrefs.com"
+    }
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "agente": {
+     "operador": "ahrefs.com",
+     "producto": "AhrefsBot"
+    },
+    "como": "comportamiento",
+    "señales": [
+     "firma_valida",
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: firma válida de bot conocido por user-agent (Googlebot)",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "Google",
+     "keyid": "g1"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "Google",
+     "producto": "Googlebot",
+     "keyid": "g1"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_bot",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: firma válida, operador con espacios",
+   "entrada": {
+    "userAgent": "MiAgente/1.0",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "  OpenAI  ",
+     "keyid": "  k  "
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "OpenAI",
+     "keyid": "k"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: firma válida, operador vacío",
+   "entrada": {
+    "userAgent": "MiAgente/1.0",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "   "
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "media",
+    "agente": {
+     "operador": "desconocido",
+     "producto": "desconocido"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: rastreador por nombre: CCBot-like sin versión no cuenta",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; MyCrawler; +https://x.example)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "x.example"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "x.example",
+     "producto": "x.example"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: rastreador por nombre: Slurp",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Yahoo! Slurp/3.0)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "yahoo.com"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "yahoo.com",
+     "producto": "Slurp"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: rastreador por nombre: spider con guion bajo",
+   "entrada": {
+    "userAgent": "my_spider/2.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "spider.example"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "spider.example",
+     "producto": "my_spider"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_herramienta",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ASN numérico como texto con espacios",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "asn": " as13335 "
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador",
+     "asn_centro_de_datos"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ASN que no es de centro de datos",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "asn": "AS3352"
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ritmo negativo: inválido",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": -1
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ritmo_invalido",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ritmo como texto: inválido",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": "5"
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ritmo_invalido",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ritmo decimal por encima del umbral",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 60.5
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "media",
+    "como": "comportamiento",
+    "señales": [
+     "ritmo_alto",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: sin ritmo",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/sudadera"
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ritmo_invalido",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: user-agent vacío",
+   "entrada": {
+    "userAgent": "   ",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "user_agent",
+    "señales": [
+     "sin_user_agent"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: user-agent largo de navegador",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ChatGPT-User/1.0",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: wget",
+   "entrada": {
+    "userAgent": "Wget/1.21",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "user_agent",
+    "señales": [
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: HeadlessChrome",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0.0.0 Safari/537.36",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "user_agent",
+    "señales": [
+     "ua_herramienta"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Bingbot",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Microsoft",
+     "producto": "Bingbot"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Applebot",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Apple",
+     "producto": "Applebot"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_bot"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ChatGPT agent",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Macintosh) ChatGPT Agent/1.0",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "baja",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "ChatGPT agent"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: DuckAssistBot",
+   "entrada": {
+    "userAgent": "DuckAssistBot/1.2; (+http://duckduckgo.com/duckassistbot.html)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "baja",
+    "agente": {
+     "operador": "DuckDuckGo",
+     "producto": "DuckAssistBot"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: MistralAI-User",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0; +https://docs.mistral.ai/robots)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "baja",
+    "agente": {
+     "operador": "Mistral",
+     "producto": "MistralAI-User"
+    },
+    "como": "user_agent",
+    "señales": [
+     "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta codificada %77p-login.php",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/%77p-login.php",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta doblemente codificada",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/%2577p-login.php",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta con % mal formado",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/productos/%E0%A4%A",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta con UTF-8 inválido codificado",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/x/%C3%28",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta con ;jsessionid",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/wp-login.php;jsessionid=1",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta en mayúsculas",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/WP-LOGIN.PHP",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta con punto final",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/wp-login.php.",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta con ancho completo (NFKC)",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/ｗｐ-ｌｏｇｉｎ.ｐｈｐ",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: copia de base de datos",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/backup.sql.gz",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: copia de configuración",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/wp-config.php.bak",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: config con virgulilla",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/config.php~",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: .well-known no es ataque",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/.well-known/http-message-signatures-directory",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: pma en la raíz",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/pma/",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: pma no en la raíz",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/blog/pma",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: etc/passwd",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/../../etc/passwd",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: vendor/phpunit",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/vendor/phpunit/src/Util/PHP/eval-stdin.php",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: barras invertidas",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "\\wp-admin\\",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: query con ataque no cuenta",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/buscar?q=wp-login.php",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta larguísima",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: xmlrpc",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/xmlrpc.php",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "alta",
+    "como": "comportamiento",
+    "señales": [
+     "ruta_de_ataque",
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ruta de producto normal con query",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "ruta": "/producto/sudadera/?utm_source=chatgpt.com",
+    "peticionesUltimoMinuto": 3
+   },
+   "salida": {
+    "tipo": "humano",
+    "confianza": "baja",
+    "como": "nada",
+    "señales": [
+     "ua_navegador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: sin nada",
+   "entrada": {},
+   "salida": {
+    "tipo": "scraper",
+    "confianza": "baja",
+    "como": "user_agent",
+    "señales": [
+     "ritmo_invalido",
+     "sin_user_agent"
+    ]
+   }
+  }
+ ],
+ "rastreadorIA": [
+  {
+   "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+   "ia": false
+  },
+  {
+   "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+   "ia": false
+  },
+  {
+   "ua": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+   "ia": false
+  },
+  {
+   "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+   "ia": true
+  },
+  {
+   "ua": "Mozilla/5.0 (compatible; ClaudeBot/1.0)",
+   "ia": true
+  },
+  {
+   "ua": "CCBot/2.0",
+   "ia": true
+  },
+  {
+   "ua": "Bytespider",
+   "ia": true
+  },
+  {
+   "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot) Open2Agents-Comprobacion/1.0",
+   "ia": false
+  },
+  {
+   "ua": "Mozilla/5.0 (compatible; bingbot/2.0)",
+   "ia": false
+  },
+  {
+   "ua": "",
+   "ia": false
+  },
+  {
+   "ua": "Amazonbot/0.1",
+   "ia": true
+  },
+  {
+   "ua": "meta-externalagent/1.1",
+   "ia": true
+  }
+ ],
+ "rutaDeAtaque": [
+  {
+   "ruta": "/",
+   "ataque": false
+  },
+  {
+   "ruta": "/wp-login.php",
+   "ataque": true
+  },
+  {
+   "ruta": "/.env",
+   "ataque": true
+  },
+  {
+   "ruta": "/.well-known/x",
+   "ataque": false
+  },
+  {
+   "ruta": "/%2e%65nv",
+   "ataque": true
+  },
+  {
+   "ruta": "/backup.sql",
+   "ataque": true
+  },
+  {
+   "ruta": "/x.json.bak",
+   "ataque": true
+  },
+  {
+   "ruta": "/cgi-bin/x",
+   "ataque": true
+  },
+  {
+   "ruta": "/a/cgi-bin",
+   "ataque": false
+  },
+  {
+   "ruta": "/server-status",
+   "ataque": true
+  }
+ ]
+}
