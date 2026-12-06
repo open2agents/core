@@ -11,6 +11,17 @@ type Esperado = Partial<Pick<Clasificacion, 'tipo' | 'confianza' | 'como'>> & { 
 const casos: [string, Partial<Señales>, Esperado][] = [
   ['escena: humano navegando con el móvil', {}, { tipo: 'humano', confianza: 'baja', como: 'nada' }],
   ['escena: agente de demo con firma de un directorio de confianza', { userAgent: 'open2agents-demo-agent/1.0', firma: { valida: true, operador: 'open2agents', keyid: 'demo-ed25519' } }, { tipo: 'agente', confianza: 'alta', como: 'firma', operador: 'open2agents', señal: 'firma_valida' }],
+  // Firman también los rastreadores (datos reales de alvarocarpintero.com, nov-dic 2026): no son agentes de compra.
+  ['rastreador firmado (AhrefsBot): bot conocido, no agente', { userAgent: 'Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)', firma: { valida: true, operador: 'ahrefs.com', keyid: 'k' } }, { tipo: 'bot_conocido', confianza: 'alta', como: 'firma', operador: 'ahrefs.com', señal: 'firma_de_rastreador' }],
+  ['rastreador firmado (ExaSearchBot-Images)', { userAgent: 'Mozilla/5.0 (compatible; ExaSearchBot-Images/1.0; +https://images.crawler.exa.ai)', firma: { valida: true, operador: 'images.crawler.exa.ai' } }, { tipo: 'bot_conocido', como: 'firma' }],
+  ['rastreador firmado (ibou-search)', { userAgent: 'Mozilla/5.0 (compatible; ibou-search/2.0; +https://ibou.com/crawlers.html)', firma: { valida: true, operador: 'ibou.io' } }, { tipo: 'bot_conocido', como: 'firma' }],
+  ['rastreador firmado sin Mozilla (AprycoBot)', { userAgent: 'AprycoBot/0.1 (+https://apryco.com/bot)', firma: { valida: true, operador: 'apryco.com' } }, { tipo: 'bot_conocido', como: 'firma' }],
+  ['bot conocido firmado (DuckDuckBot)', { userAgent: 'DuckDuckBot/1.1; (+http://duckduckgo.com/duckduckbot.html)', firma: { valida: true, operador: 'bot.duckduckgo.com' } }, { tipo: 'bot_conocido', como: 'firma' }],
+  ['ChatGPT-User firmado sigue siendo agente (su URL lleva /bot)', { userAgent: CHATGPT_USER, firma: { valida: true, operador: 'OpenAI' } }, { tipo: 'agente', confianza: 'alta', como: 'firma', operador: 'OpenAI' }],
+  ['agente firmado con navegador (ChatGPT agent): agente', { firma: { valida: true, operador: 'OpenAI' } }, { tipo: 'agente', como: 'firma' }],
+  ['agente firmado con user-agent propio: agente', { userAgent: 'o2a-e2e-agent/1.0', firma: { valida: true, operador: 'http-message-signatures-example.research.cloudflare.com' } }, { tipo: 'agente', como: 'firma' }],
+  ['móvil CUBOT firmado no es rastreador', { userAgent: 'Mozilla/5.0 (Linux; Android 12; CUBOT X30 Build/SP1A.210812.016) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', firma: { valida: true, operador: 'agente.example' } }, { tipo: 'agente', como: 'firma' }],
+  ['agente con «/bot» en una URL sin esquema sigue siendo agente', { userAgent: 'MyShopAgent/1.0 (+example.com/bot)', firma: { valida: true, operador: 'example.com' } }, { tipo: 'agente', como: 'firma' }],
   ['firma válida de un directorio desconocido', { firma: { valida: true } }, { tipo: 'agente', confianza: 'media', como: 'firma', señal: 'firma_valida' }],
   ['escena: agente que solo se declara (curl con ChatGPT-User)', { userAgent: CHATGPT_USER }, { tipo: 'agente', confianza: 'baja', como: 'user_agent', operador: 'OpenAI' }],
   ['escena: firma falsa con User-Agent de ChatGPT', { userAgent: CHATGPT_USER, firma: { valida: false, operador: 'OpenAI', keyid: 'k' } }, { tipo: 'agente', confianza: 'baja', como: 'user_agent', señal: 'firma_invalida' }],
@@ -51,6 +62,11 @@ for (const [nombre, cambios, esperado] of casos) {
     if (esperado.señal) assert.ok(c.señales.includes(esperado.señal), `faltaba la señal ${esperado.señal} en ${c.señales.join(',')}`)
   })
 }
+
+test('clasificar: un rastreador firmado se llama por su nombre del user-agent', () => {
+  const c = clasificar({ ...base, userAgent: 'Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)', firma: { valida: true, operador: 'ahrefs.com', keyid: 'k' } })
+  assert.deepEqual(c.agente, { operador: 'ahrefs.com', producto: 'AhrefsBot', keyid: 'k' })
+})
 
 test('clasificar: la firma válida pone operador y keyid en agente', () => {
   const c = clasificar({ ...base, firma: { valida: true, operador: 'OpenAI', keyid: 'k1' }, userAgent: CHATGPT_USER })

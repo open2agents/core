@@ -115,16 +115,29 @@ const asnDeCentroDeDatos = (asn: unknown) => typeof asn === 'string' && ASN_CENT
 
 const textoCorto = (v: unknown, max = 100): string | undefined => (typeof v === 'string' && v.trim() !== '' ? v.trim().slice(0, max) : undefined)
 
-function porFirma(firma: Señales['firma'], ua: LecturaUA, señales: string[]): Clasificacion {
+// Un rastreador se presenta como tal en el nombre de su producto (AhrefsBot/7.0, ExaSearchBot-Images/1.0,
+// ibou-search/2.0, DuckDuckBot/1.1). Solo se miran los tokens «Nombre/versión»: ni las URLs (ChatGPT-User lleva
+// «openai.com/bot»), ni los modelos de móvil (CUBOT X30), ni el texto suelto.
+const NOMBRE_DE_RASTREADOR = /bot$|bot[-_]|crawl|spider|slurp|search$/i
+const nombreDeRastreador = (ua: unknown) =>
+  typeof ua === 'string' ? [...ua.slice(0, MAX_UA).matchAll(/(?:^|[\s;(])([a-z][\w.-]*)\/\d/gi)].map((m) => m[1]).find((n) => NOMBRE_DE_RASTREADOR.test(n)) : undefined
+
+function porFirma(firma: Señales['firma'], ua: LecturaUA, uaTexto: unknown, señales: string[]): Clasificacion {
   const operador = textoCorto(firma?.operador)
   const keyid = textoCorto(firma?.keyid, 200)
-  const producto = ua.tipo === 'agente' && operador?.toLowerCase() === ua.operador.toLowerCase() ? ua.producto : (operador ?? 'desconocido')
+  // La firma prueba quién es, no a qué viene. Firman también los rastreadores (Ahrefs, Exa, DuckDuckGo…):
+  // solo es un agente si no se presenta como rastreador.
+  const deRastreador = ua.tipo === 'agente' ? undefined : nombreDeRastreador(uaTexto)
+  const rastreador = ua.tipo === 'bot' || !!deRastreador
+  const suyo = 'operador' in ua && operador?.toLowerCase() === ua.operador.toLowerCase() ? ua.producto : undefined
+  const nombre = textoCorto(deRastreador)
+  const producto = suyo ?? nombre ?? operador ?? 'desconocido'
   return {
-    tipo: 'agente',
+    tipo: rastreador ? 'bot_conocido' : 'agente',
     confianza: operador ? 'alta' : 'media',
     agente: { operador: operador ?? 'desconocido', producto, ...(keyid ? { keyid } : {}) },
     como: 'firma',
-    señales,
+    señales: rastreador ? [...señales, 'firma_de_rastreador'] : señales,
   }
 }
 
@@ -169,10 +182,10 @@ function clasificarEnSerio(s: Señales): Clasificacion {
   const señales = anotar(s, ua, ataque, ritmo)
 
   if (ataque) {
-    const firmado = s?.firma?.valida === true ? { agente: porFirma(s.firma, ua, señales).agente } : {}
+    const firmado = s?.firma?.valida === true ? { agente: porFirma(s.firma, ua, s.userAgent, señales).agente } : {}
     return { tipo: 'scraper', confianza: 'alta', ...firmado, como: 'comportamiento', señales }
   }
-  if (s?.firma?.valida === true) return porFirma(s.firma, ua, señales)
+  if (s?.firma?.valida === true) return porFirma(s.firma, ua, s.userAgent, señales)
   // La IP es de un operador que publica sus rangos: se sabe quién es aunque no lo diga (antes que el ritmo:
   // un agente que lee 25 páginas en un segundo para resumir una web sigue siendo ese agente).
   const red = s?.redIp
