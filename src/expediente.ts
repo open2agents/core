@@ -6,7 +6,7 @@ const hashDe = (sinHash: Omit<Expediente, 'hash'>): string => sha256Hex(canonico
 
 function soloDatos(e: DatosExpediente): DatosExpediente {
   const { email: _email, ...carrito } = e.carrito
-  const { clasificacion, decision, mandato, aprobacion, pedido_id, firma } = e
+  const { clasificacion, decision, mandato, aprobacion, pedido_id, firma, cotejo } = e
   return {
     clasificacion,
     carrito,
@@ -15,6 +15,7 @@ function soloDatos(e: DatosExpediente): DatosExpediente {
     ...(aprobacion !== undefined ? { aprobacion } : {}),
     ...(pedido_id !== undefined ? { pedido_id } : {}),
     ...(firma !== undefined ? { firma } : {}),
+    ...(cotejo !== undefined ? { cotejo } : {}),
   }
 }
 

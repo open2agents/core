@@ -105,6 +105,20 @@ export type DatosExpediente = {
   pedido_id?: string
   /** La firma Web Bot Auth del agente, tal como la vio la tienda (entra en el hash). */
   firma?: unknown
+  /** El pedido real que avisó la tienda (webhook de pedidos), comparado con lo aprobado en la compra. */
+  cotejo?: Cotejo
+}
+
+/**
+ * Lo aprobado frente a lo cobrado. `compra`: el hash del expediente de la compra aprobada. `via`: cómo se asoció el
+ * pedido a la compra (ref: la tienda devolvió la referencia firmada de la compra; ventana: misma hora e importe,
+ * confianza baja). `diferencias`: qué no cuadra (total, moneda, cantidades…), vacío si cuadra.
+ */
+export type Cotejo = {
+  resultado: 'cuadra' | 'no_cuadra' | 'sin_aprobacion'
+  diferencias: string[]
+  compra: string | null
+  via: 'ref' | 'ventana' | null
 }
 
 export type Expediente = DatosExpediente & {
