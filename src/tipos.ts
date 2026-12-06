@@ -87,7 +87,9 @@ export type Aprobacion = {
   resultado: 'aprobado' | 'rechazado'
   en: number
   dispositivo?: string
-  metodo?: 'codigo' | 'passkey' | 'agente' // agente: la persona lo confirmó en el chat de su agente
+  // declarado_por_agente: el agente dice que la persona lo confirmó en su chat; nadie más lo ha visto.
+  // agente: lo mismo, en expedientes antiguos (antes de o2a-confirmacion-2).
+  metodo?: 'codigo' | 'passkey' | 'agente' | 'declarado_por_agente'
   mandato_cerrado?: string
 }
 
@@ -98,6 +100,8 @@ export type DatosExpediente = {
   decision: Decision
   aprobacion?: Aprobacion
   pedido_id?: string
+  /** La firma Web Bot Auth del agente, tal como la vio la tienda (entra en el hash). */
+  firma?: unknown
 }
 
 export type Expediente = DatosExpediente & {

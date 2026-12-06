@@ -71,7 +71,8 @@ function analizar(carrito: Carrito): Analisis {
   return { valido, importe: Math.max(suma, declarado), porVariante }
 }
 
-export const normalizarTienda = (t: unknown): string => String(t ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '')
+// Con y sin www es la misma tienda (como en la aduana: una firma para www.tienda.com vale en tienda.com).
+export const normalizarTienda = (t: unknown): string => String(t ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '').replace(/^www\./, '')
 
 function tiendaCubierta(m: MandatoVerificado, carrito: Carrito): boolean {
   if (m.tiendas === undefined) return m.tipo === 'cerrado'
