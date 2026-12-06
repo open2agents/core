@@ -129,6 +129,11 @@ En `observar` la decisión es `humano` para los humanos y **`aprobado` para todo
 
 `crearExpediente` se queda solo con los campos del contrato (`clasificacion`, `carrito`, `mandato`, `decision`, `aprobacion`, `pedido_id`) y añade `version_core`, `checkout_hash`, `anterior_hash` (o `null`) y `hash` = SHA-256 de todo lo demás en JSON canónico (claves ordenadas; `__proto__` cuenta como una clave más). El JSON canónico sobrevive a guardarlo y leerlo como JSON, respeta `toJSON` (un `Date` cuenta como su texto ISO) y no tiene límite de profundidad. El expediente devuelto es una copia nueva: cambiar luego el carrito de entrada no lo toca. Es determinista (no mira el reloj: la hora va en `aprobacion.en` si la hay). **Quita el email del carrito** (no hay clave para el HMAC en `core`). `verificarCadena(expedientes, anterior?, cabeza?)` dice el primer índice que no cuadra. Con `cabeza` (el hash del último expediente, guardado aparte), también detecta que se hayan quitado los últimos: devuelve `indice: expedientes.length`.
 
+Valores que solo usa la app de Shopify (`apps/shopify`), que no ve las peticiones sino los pedidos:
+
+- `clasificacion.como: 'atribucion'`: el agente sale de lo que Shopify apunta en el pedido (`Order.attribution`, la app o el canal que lo creó, `customerJourneySummary`, el atributo `_o2a_agente`), no de la petición. `señales` dice cuál (`shopify:attribution`, `shopify:utm_source`…).
+- `aprobacion.metodo: 'checkout'`: alguien marcó la confirmación en el checkout de la tienda (extensión de checkout de Shopify) y la confirmación llegó **firmada** por el backend de la app, ligada a la tienda y al `checkoutToken` del pedido. Significa «confirmada desde un checkout real de esta tienda», **no** «por una persona»: un agente que maneja un navegador puede marcar la casilla él mismo. Un atributo `_o2a_confirmacion` sin esa firma (lo puede poner cualquiera en el carrito) va como `'declarado_por_agente'`.
+
 ### Al pintar
 
 Los textos que salen de `core` (títulos de las líneas del mandato, `operador`, `producto`, `keyid`, títulos del carrito) son datos que pueden venir del agente: **escápalos** en el panel y en la página de aprobación (nada de `innerHTML` con ellos).

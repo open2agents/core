@@ -2,7 +2,8 @@ export type Clasificacion = {
   tipo: 'humano' | 'agente' | 'bot_conocido' | 'scraper'
   confianza: 'alta' | 'media' | 'baja'
   agente?: { operador: string; producto: string; keyid?: string }
-  como: 'firma' | 'ip_publicada' | 'user_agent' | 'comportamiento' | 'nada'
+  /** atribucion: lo dice la plataforma de la tienda al crear el pedido (p. ej. Order.attribution de Shopify). */
+  como: 'firma' | 'ip_publicada' | 'user_agent' | 'comportamiento' | 'atribucion' | 'nada'
   señales: string[]
 }
 
@@ -89,7 +90,9 @@ export type Aprobacion = {
   dispositivo?: string
   // declarado_por_agente: el agente dice que la persona lo confirmó en su chat; nadie más lo ha visto.
   // agente: lo mismo, en expedientes antiguos (antes de o2a-confirmacion-2).
-  metodo?: 'codigo' | 'passkey' | 'agente' | 'declarado_por_agente'
+  // checkout: se marcó la confirmación en un checkout real de la tienda (extensión de checkout de Shopify, firmada).
+  //   No prueba que fuera una persona: un agente que maneja un navegador también puede marcarla.
+  metodo?: 'codigo' | 'passkey' | 'agente' | 'declarado_por_agente' | 'checkout'
   mandato_cerrado?: string
 }
 
