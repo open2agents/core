@@ -73,6 +73,84 @@
    }
   },
   {
+   "nombre": "auditoría de Ahrefs firmada con un Chrome normal: bot conocido",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "ahrefs.com"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "ahrefs.com",
+     "producto": "Ahrefs"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "Claude-User desde la lista de IPs de Anthropic: agente confirmado",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": {
+     "operador": "Anthropic",
+     "clase": "bot",
+     "producto": "ClaudeBot, Claude-SearchBot o Claude-User"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "Anthropic",
+     "producto": "Claude-User"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ua_agente",
+     "ip_publicada"
+    ]
+   }
+  },
+  {
+   "nombre": "ClaudeBot desde la lista de IPs de Anthropic: bot conocido",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": {
+     "operador": "Anthropic",
+     "clase": "bot",
+     "producto": "ClaudeBot, Claude-SearchBot o Claude-User"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "Anthropic",
+     "producto": "ClaudeBot"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ua_bot",
+     "ip_publicada"
+    ]
+   }
+  },
+  {
    "nombre": "rastreador firmado (ExaSearchBot-Images)",
    "entrada": {
     "userAgent": "Mozilla/5.0 (compatible; ExaSearchBot-Images/1.0; +https://images.crawler.exa.ai)",
@@ -1050,6 +1128,161 @@
     "como": "user_agent",
     "señales": [
      "ua_agente"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Claude-User desde IP de Anthropic",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": {
+     "operador": "Anthropic",
+     "clase": "bot",
+     "producto": "ClaudeBot, Claude-SearchBot o Claude-User"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "Anthropic",
+     "producto": "Claude-User"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ua_agente",
+     "ip_publicada"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Chrome desde IP de Anthropic: bot de la lista",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": {
+     "operador": "Anthropic",
+     "clase": "bot",
+     "producto": "ClaudeBot, Claude-SearchBot o Claude-User"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "Anthropic",
+     "producto": "ClaudeBot, Claude-SearchBot o Claude-User"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ua_navegador",
+     "ip_publicada"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: ChatGPT-User desde IP de GPTBot: agente",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": {
+     "operador": "OpenAI",
+     "clase": "bot",
+     "producto": "GPTBot"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "OpenAI",
+     "producto": "ChatGPT-User"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ua_agente",
+     "ip_publicada"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Googlebot desde IP de agentes de Google: decide el user-agent",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "redIp": {
+     "operador": "Google",
+     "clase": "agente",
+     "producto": "a petición de una persona"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "Google",
+     "producto": "Googlebot"
+    },
+    "como": "ip_publicada",
+    "señales": [
+     "ua_bot",
+     "ip_publicada"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: Ahrefs firmado con subdominio y Chrome",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "site-audit.ahrefs.com"
+    }
+   },
+   "salida": {
+    "tipo": "bot_conocido",
+    "confianza": "alta",
+    "agente": {
+     "operador": "site-audit.ahrefs.com",
+     "producto": "Ahrefs"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador",
+     "firma_de_rastreador"
+    ]
+   }
+  },
+  {
+   "nombre": "extra: firma de un dominio que acaba como ahrefs.com sin serlo",
+   "entrada": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "ruta": "/productos/sudadera",
+    "peticionesUltimoMinuto": 3,
+    "firma": {
+     "valida": true,
+     "operador": "noahrefs.com"
+    }
+   },
+   "salida": {
+    "tipo": "agente",
+    "confianza": "alta",
+    "agente": {
+     "operador": "noahrefs.com",
+     "producto": "noahrefs.com"
+    },
+    "como": "firma",
+    "señales": [
+     "firma_valida",
+     "ua_navegador"
     ]
    }
   },

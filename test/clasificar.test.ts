@@ -20,6 +20,23 @@ test('clasificar: un rastreador firmado se llama por su nombre del user-agent', 
   assert.deepEqual(c.agente, { operador: 'ahrefs.com', producto: 'AhrefsBot', keyid: 'k' })
 })
 
+test('clasificar: Ahrefs firmado con un Chrome normal se llama Ahrefs y no es agente', () => {
+  const c = clasificar({ ...base, firma: { valida: true, operador: 'site-audit.ahrefs.com' } })
+  assert.equal(c.tipo, 'bot_conocido')
+  assert.equal(c.agente?.producto, 'Ahrefs')
+  assert.equal(clasificar({ ...base, firma: { valida: true, operador: 'noahrefs.com' } }).tipo, 'agente')
+})
+
+test('clasificar: con una lista de IPs compartida (Anthropic), el user-agent dice quién es', () => {
+  const redIp = { operador: 'Anthropic', clase: 'bot' as const, producto: 'ClaudeBot, Claude-SearchBot o Claude-User' }
+  const user = clasificar({ ...base, userAgent: 'Mozilla/5.0 (compatible; Claude-User/1.0; +Claude-User@anthropic.com)', redIp })
+  assert.deepEqual([user.tipo, user.agente?.producto], ['agente', 'Claude-User'])
+  const bot = clasificar({ ...base, userAgent: 'Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)', redIp })
+  assert.deepEqual([bot.tipo, bot.agente?.producto], ['bot_conocido', 'ClaudeBot'])
+  const otro = clasificar({ ...base, redIp })
+  assert.deepEqual([otro.tipo, otro.agente?.producto], ['bot_conocido', 'ClaudeBot, Claude-SearchBot o Claude-User'])
+})
+
 test('clasificar: la firma válida pone operador y keyid en agente', () => {
   const c = clasificar({ ...base, firma: { valida: true, operador: 'OpenAI', keyid: 'k1' }, userAgent: CHATGPT_USER })
   assert.deepEqual(c.agente, { operador: 'OpenAI', producto: 'ChatGPT-User', keyid: 'k1' })

@@ -119,6 +119,13 @@ const textoCorto = (v: unknown, max = 100): string | undefined => (typeof v === 
 // ibou-search/2.0, DuckDuckBot/1.1). Solo se miran los tokens «Nombre/versión»: ni las URLs (ChatGPT-User lleva
 // «openai.com/bot»), ni los modelos de móvil (CUBOT X30), ni el texto suelto.
 const NOMBRE_DE_RASTREADOR = /bot$|bot[-_]|crawl|spider|slurp|search$/i
+// Rastreadores que firman con Web Bot Auth y se presentan a veces como un Chrome normal (la auditoría de Ahrefs):
+// por el dominio de la firma se sabe que no es un agente que lanza una persona.
+const RASTREADORES_FIRMADOS: [string, string][] = [['ahrefs.com', 'Ahrefs']]
+const rastreadorFirmado = (operador: string | undefined) => {
+  const host = operador?.toLowerCase().replace(/^www\./, '')
+  return host ? RASTREADORES_FIRMADOS.find(([d]) => host === d || host.endsWith(`.${d}`))?.[1] : undefined
+}
 const nombreDeRastreador = (ua: unknown) =>
   typeof ua === 'string' ? [...ua.slice(0, MAX_UA).matchAll(/(?:^|[\s;(])([a-z][\w.-]*)\/\d/gi)].map((m) => m[1]).find((n) => NOMBRE_DE_RASTREADOR.test(n)) : undefined
 
@@ -128,9 +135,10 @@ function porFirma(firma: Señales['firma'], ua: LecturaUA, uaTexto: unknown, se�
   // La firma prueba quién es, no a qué viene. Firman también los rastreadores (Ahrefs, Exa, DuckDuckGo…):
   // solo es un agente si no se presenta como rastreador.
   const deRastreador = ua.tipo === 'agente' ? undefined : nombreDeRastreador(uaTexto)
-  const rastreador = ua.tipo === 'bot' || !!deRastreador
+  const deDominio = rastreadorFirmado(operador)
+  const rastreador = ua.tipo === 'bot' || !!deRastreador || !!deDominio
   const suyo = 'operador' in ua && operador?.toLowerCase() === ua.operador.toLowerCase() ? ua.producto : undefined
-  const nombre = textoCorto(deRastreador)
+  const nombre = textoCorto(deRastreador) ?? deDominio
   const producto = suyo ?? nombre ?? operador ?? 'desconocido'
   return {
     tipo: rastreador ? 'bot_conocido' : 'agente',
@@ -188,10 +196,14 @@ function clasificarEnSerio(s: Señales): Clasificacion {
   if (s?.firma?.valida === true) return porFirma(s.firma, ua, s.userAgent, señales)
   // La IP es de un operador que publica sus rangos: se sabe quién es aunque no lo diga (antes que el ritmo:
   // un agente que lee 25 páginas en un segundo para resumir una web sigue siendo ese agente).
+  // Si el user-agent dice ser del mismo operador, manda su nombre: Anthropic publica una sola lista para ClaudeBot,
+  // Claude-SearchBot y Claude-User, y Claude-User es un agente que lanza una persona.
   const red = s?.redIp
   if (red && typeof red.operador === 'string' && (red.clase === 'agente' || red.clase === 'bot')) {
-    const agente = { operador: textoCorto(red.operador) ?? 'desconocido', producto: textoCorto(red.producto) ?? 'desconocido' }
-    return { tipo: red.clase === 'agente' ? 'agente' : 'bot_conocido', confianza: 'alta', agente, como: 'ip_publicada', señales }
+    const suyo = 'operador' in ua && ua.operador === red.operador
+    const agente = { operador: textoCorto(red.operador) ?? 'desconocido', producto: (suyo ? ua.producto : textoCorto(red.producto)) ?? 'desconocido' }
+    const tipo = (suyo ? ua.tipo === 'agente' : red.clase === 'agente') ? 'agente' : 'bot_conocido'
+    return { tipo, confianza: 'alta', agente, como: 'ip_publicada', señales }
   }
   // Dice ser Googlebot, GPTBot… y su IP no es de ellos: suplantador. Confianza baja: se ve, no se corta (si la
   // lista de rangos se quedara vieja, no se bloquea al de verdad).
